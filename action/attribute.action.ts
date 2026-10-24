@@ -50,12 +50,15 @@ export async function createAttribute(
   state: Action_State_interface,
   formData: FormData,
 ): Promise<Action_State_interface> {
-  const name = formData.get("AttributeName") as string;
   try {
+    const name = formData.get("AttributeName") as string;
+    const code = formData.get("code") as string;
     if (!name) throw new Error("กรุณากรอกชื่อคุณสมบัติ");
+    if (!code) throw new Error("กรุณากรอก ชื่อย่อ");
     await prisma.attribute.create({
       data: {
         name,
+        code,
       },
     });
     return { ...state };

@@ -9,7 +9,11 @@ export default function CreateAttributeButton() {
         >
             <TextField
                 name="AttributeName"
-                label="คุณสมบัติ"
+                label="ชื่อคุณสมบัติ"
+            />
+            <TextField
+                name="code"
+                label="ชื่อย่อ"
             />
 
         </ButtonDialogForm>
