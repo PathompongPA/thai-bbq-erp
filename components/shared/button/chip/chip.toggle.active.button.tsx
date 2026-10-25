@@ -26,9 +26,9 @@ export default function ChipToggleActive({ onSubmit, isActive = true, id, name }
     console.log("padding : ", padding);
 
     return (
-        <form action={formAction}>
+        <form action={formAction} className="w-full">
             <TextField name={name} value={id} hidden />
-            <Button type="submit" variant="text" sx={{ p: 0, }} loading={padding} disabled={padding} >
+            <Button type="submit" variant="text" sx={{ p: 0, width: "100%" }} loading={padding} disabled={padding} >
                 {isActive ?
                     <Chip
                         label="ใช้งาน"
@@ -36,6 +36,7 @@ export default function ChipToggleActive({ onSubmit, isActive = true, id, name }
                         variant="outlined"
                         size="medium"
                         icon={<CheckCircleIcon />}
+                        sx={{ width: "100%" }}
                     /> :
                     <Chip
                         disabled
@@ -45,6 +46,7 @@ export default function ChipToggleActive({ onSubmit, isActive = true, id, name }
                         variant="outlined"
                         size="medium"
                         icon={<CancelIcon />}
+                        sx={{ width: "100%" }}
                     />
                 }
             </Button>

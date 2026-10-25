@@ -185,8 +185,9 @@ model Attribute {
 model AttributeValue {
   id Int @id @default(autoincrement())
 
-  value String
-  code  String
+  value    String
+  code     String
+  isActive Boolean @default(true)
 
   attributeId Int?
   attribute   Attribute? @relation(fields: [attributeId], references: [id])

@@ -1,3 +1,4 @@
+"use server";
 import { prisma } from "@/lib/prisma";
 
 export type master_data_category = "product" | "material";

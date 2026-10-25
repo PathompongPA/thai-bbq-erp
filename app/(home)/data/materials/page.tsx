@@ -2,7 +2,7 @@ import SearchBox from "@/components/shared/search/search.box.component";
 import LayoutSubPageData from "../sub.page.data.layout";
 import { countMaterial, getMaterials } from "@/action/material.action";
 import CreateItemButton from "@/components/data/button.create.variant.component";
-import { getAttributes } from "@/action/attribute.action";
+import { getVariantAttributes } from "@/action/attribute.action";
 import { getWarehouseTypes } from "@/action/warehouse.type.action";
 import { getSuppliers } from "@/action/supplier.action";
 import { getItemTypes } from "@/action/item.action";
@@ -17,7 +17,7 @@ type prop = {
 export default async function MaterialsPage({ searchParams }: prop) {
     const { search } = await searchParams
 
-    const attributes = await getAttributes()
+    const attributes = await getVariantAttributes()
     const warehouse_type = await getWarehouseTypes()
     const suppliers = await getSuppliers()
     const item_types = await getItemTypes()

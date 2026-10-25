@@ -35,7 +35,19 @@ export async function getAllAttribute(search = "") {
   });
 }
 
-export async function getAttributes(variantId?: number) {
+export async function getAttribute(id?: number) {
+  return await prisma.attribute.findFirst({
+    where: {
+      id,
+    },
+    include: {
+      attributeValue: true,
+      variantAttribute: true,
+      item_attribute: true,
+    },
+  });
+}
+export async function getVariantAttributes(variantId?: number) {
   return await prisma.variantAttribute.findMany({
     where: {
       variantId,
@@ -76,22 +88,19 @@ export async function editAttribute(
   formData: FormData,
 ): Promise<Action_State_interface> {
   try {
-    const id = Number(formData.get("id"));
+    const id = Number(formData.get("attributeId"));
     const name = formData.get("name") as string;
+    const code = formData.get("code") as string;
 
     if (!name) throw new Error("ไม่อนุญาติชื่อคุณสมบัติเป็นค่าว่าง");
     if (!id) throw new Error("ไม่พบ attribute id");
 
-    await prisma.$transaction(async (tx) => {
-      await tx.attribute.update({
-        where: { id },
-        data: { name },
-      });
+    await prisma.attribute.update({
+      where: { id },
+      data: { name, code },
     });
 
-    revalidatePath("/attribute");
-
-    return state;
+    return { ...state };
   } catch (error) {
     return {
       ...state,
