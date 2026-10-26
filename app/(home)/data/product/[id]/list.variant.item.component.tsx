@@ -33,7 +33,7 @@ export default function ListVariantItems({ item, itemVariants, itemAttributes }:
                 const url = `/data/product/${item?.id}/variant/${_variant.id}`
                 return (
                     <Grid key={key} size={1} sx={{}}>
-                        <ListItemButton LinkComponent={Link} href={url} sx={{ borderRadius: 2, bgcolor: _variant.isActive ? "divider" : "action.selected", }}>
+                        <ListItemButton LinkComponent={Link} href={url} sx={{ borderRadius: 2, bgcolor: _variant.isActive ? "divider" : "action.selected", border: 1, borderColor: "divider" }}>
                             <Stack >
                                 <Typography variant="caption" color={_variant?.isActive ? "success" : "textDisabled"}>{_variant?.isActive ? "เปิดใช้งาน" : "ปิดใช้งาน"}</Typography>
                                 {itemAttributes?.map((_itemAttribute, key) => {

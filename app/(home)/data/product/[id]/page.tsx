@@ -34,10 +34,11 @@ export default async function ProductIdPage({ params }: prop) {
     const name = product?.name
 
     const item_variant = await getItemVariants(Number(product?.id))
-    const attribute = await getAllAttribute()
+    const attributes = await getAllAttribute()
     const attributeItem = await getItemAttributes(Number(id))
     const item_types = await getItemTypes()
     const itemAttributes = await getItemAttributes(Number(product?.id))
+    console.log("attribute : ", attributes);
     return (
         <Box>
             <HeaderSession
@@ -52,7 +53,7 @@ export default async function ProductIdPage({ params }: prop) {
                     <EditProductButton
                         item={product}
                         itemTypes={item_types}
-                        attribute={attribute}
+                        attribute={attributes}
                         warehouse_type={warehouse_types}
                         suppliers={suppliers}
                     />
@@ -101,11 +102,13 @@ export default async function ProductIdPage({ params }: prop) {
             </Session>
 
             <Session
-                button={<CreateItemVariantButton
-                    itemId={product?.id}
-                    itemName={product?.name}
-                    itemAttribute={itemAttributes}
-                />
+                button={
+                    <CreateItemVariantButton
+                        itemId={product?.id}
+                        itemName={product?.name}
+                        itemAttribute={itemAttributes}
+                        attributes={attributes}
+                    />
 
                 }
                 title="รูปแบบสินค้า"

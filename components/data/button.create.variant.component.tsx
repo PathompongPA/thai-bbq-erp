@@ -58,8 +58,7 @@ export default function CreateItemButton({ isProduct = true, titleBtn = "เพ�
 
             <Typography> ข้อมูล</Typography>
             <Stack
-                spacing={{ xs: 1, sm: 1 }}
-            // direction={{ xs: "row" }}
+                spacing={{ xs: 1, md: 2 }}
             >
                 <TextField
                     required

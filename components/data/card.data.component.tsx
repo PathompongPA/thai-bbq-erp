@@ -16,7 +16,9 @@ export default function CardData({ item }: prop) {
             sx={{
                 bgcolor: "divider",
                 borderRadius: 2,
-                padding: 2
+                padding: 2,
+                border: 1,
+                borderColor: "divider"
             }}
         >
             <Stack

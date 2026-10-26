@@ -41,7 +41,9 @@ export default function ListProducts({ item_variant }: prop) {
                                 padding: 0,
                                 borderRadius: 2,
                                 overflow: "hidden",
-                                bgcolor: "divider"
+                                bgcolor: "divider",
+                                border: 1,
+                                borderColor: "divider"
                             }} >
                             <Grid container columns={12} sx={{ width: "100%" }} spacing={2}>
                                 <Grid size={5} sx={{ bgcolor: "divider", aspectRatio: 1 / 1 }}></Grid>

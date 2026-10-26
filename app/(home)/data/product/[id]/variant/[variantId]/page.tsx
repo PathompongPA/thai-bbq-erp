@@ -9,6 +9,7 @@ import EditItemVariant from "./edit.variant.item.button";
 import { getVariantAttribute } from "@/action/variant.attribuite.action";
 import { getItemAttributes } from "@/action/item.attribute.action";
 import SubSession from "@/components/shared/session/sub.session.component";
+import { getAllAttribute } from "@/action/attribute.action";
 
 type prop = {
     params: Promise<{
@@ -24,6 +25,7 @@ export default async function ProductVariantPage({ params }: prop) {
     const variant = await getVariant(Number(variantId))
     const itemAttributes = await getItemAttributes(Number(id))
     const variantAttributes = await getVariantAttribute(Number(variantId))
+    const attributes = await getAllAttribute()
 
     console.log("variant :  ", variant);
     const title = `${variant?.sku} `
@@ -55,6 +57,7 @@ export default async function ProductVariantPage({ params }: prop) {
                         itemName={item?.name}
                         itemAttributes={itemAttributes}
                         variantAttribute={variantAttributes}
+                        attributes={attributes}
                     />
                 }
             >

@@ -1,25 +1,88 @@
-"use client"
+
+"use client";
 
 import { updateItemVariant } from "@/action/item.variant.action";
 import ButtonDialogForm from "@/components/shared/button/button.dialog.create.component";
 import { Item_Variant, Prisma } from "@/generated/prisma/client";
-import { Slider, TextField, Typography } from "@mui/material";
+import {
+    Autocomplete,
+    Box,
+    Slider,
+    TextField,
+    Typography,
+} from "@mui/material";
 import { useState } from "react";
+
 type ItemAttributeWithInclude = Prisma.Item_attributeGetPayload<{
-    include: { attribute: true }
-}>
-type prop = {
-    itemId: number | undefined,
-    itemName: string | undefined | null
-    itemAttributes: (ItemAttributeWithInclude | null)[]
-    variantAttribute: Prisma.VariantAttributeGetPayload<{ include: { attribute: true } }>[]
-    itemVariant: Item_Variant | null
-}
+    include: { attribute: true };
+}>;
 
-export default function EditItemVariant({ itemVariant, itemId, itemName, itemAttributes, variantAttribute }: prop) {
-    const [minimumStock, setMinimumStock] = useState<number>(20)
+type AttributeWithValues = Prisma.AttributeGetPayload<{
+    include: {
+        attributeValue: true;
+    };
+}>;
 
-    const changeMinimumStock = (e: Event, newValue: number) => setMinimumStock(newValue)
+type Prop = {
+    itemId: number | undefined;
+    itemName: string | undefined | null;
+    itemAttributes: (ItemAttributeWithInclude | null)[];
+    attributes: AttributeWithValues[];
+    variantAttribute: Prisma.VariantAttributeGetPayload<{
+        include: { attribute: true };
+    }>[];
+    itemVariant: Item_Variant | null;
+};
+
+export default function EditItemVariant({
+    itemVariant,
+    itemId,
+    itemName,
+    itemAttributes,
+    attributes,
+    variantAttribute,
+}: Prop) {
+    const [minimumStock, setMinimumStock] = useState<number>(
+        itemVariant?.minimum_stock ?? 0
+    );
+
+    const [selectedAttributes, setSelectedAttributes] = useState<
+        Record<number, number | null>
+    >(() => {
+        const initial: Record<number, number | null> = {};
+
+        itemAttributes.forEach((itemAttribute) => {
+            if (
+                !itemAttribute?.attribute ||
+                itemAttribute.attributeId == null
+            ) {
+                return;
+            }
+
+            const attributeId = itemAttribute.attributeId;
+
+            const currentValue = variantAttribute.find(
+                (variant) => variant.attribute?.id === attributeId
+            )?.value;
+
+            const attributeValues =
+                attributes.find(
+                    (attribute) => attribute.id === attributeId
+                )?.attributeValue ?? [];
+
+            const matchedValue = attributeValues.find(
+                (option) => option.value === currentValue
+            );
+
+            initial[attributeId] = matchedValue?.id ?? null;
+        });
+
+        return initial;
+    });
+
+    const changeMinimumStock = (_: Event, newValue: number) => {
+        setMinimumStock(newValue);
+    };
 
     return (
         <ButtonDialogForm
@@ -27,12 +90,21 @@ export default function EditItemVariant({ itemVariant, itemId, itemName, itemAtt
             variant="update"
             onSubmit={updateItemVariant}
         >
-            <TextField value={itemId} name="itemId" hidden />
-            <TextField value={itemVariant?.id} name="variantId" hidden />
+            <TextField
+                name="itemId"
+                value={itemId ?? ""}
+                hidden
+            />
+
+            <TextField
+                name="variantId"
+                value={itemVariant?.id ?? ""}
+                hidden
+            />
 
             <TextField
                 variant="filled"
-                value={itemName}
+                value={itemName ?? ""}
                 name="itemName"
                 label="สินค้า"
                 disabled
@@ -42,37 +114,86 @@ export default function EditItemVariant({ itemVariant, itemId, itemName, itemAtt
                 type="number"
                 label="ราคา"
                 name="price"
-                defaultValue={itemVariant?.price}
+                defaultValue={itemVariant?.price ?? 0}
+                required
             />
 
             <Typography>ข้อมูล</Typography>
-            {itemAttributes.map((_itemAttribute, key) => {
-                const value = variantAttribute.filter((_variantAttribute) =>
-                    _variantAttribute.attribute?.id === _itemAttribute?.attribute?.id
-                )[0]?.value
+
+            {itemAttributes.map((itemAttribute) => {
+                if (
+                    !itemAttribute?.attribute ||
+                    itemAttribute.attributeId == null
+                ) {
+                    return null;
+                }
+
+                const attributeId = itemAttribute.attributeId;
+
+                const allAttribute =
+                    attributes.find(
+                        (attribute) => attribute.id === attributeId
+                    )?.attributeValue ?? [];
+
+                const selectedValue =
+                    allAttribute.find(
+                        (option) =>
+                            option.id === selectedAttributes[attributeId]
+                    ) ?? null;
+
                 return (
-                    <TextField
-                        key={key}
-                        label={_itemAttribute?.attribute?.name}
-                        name={`attribute_${_itemAttribute?.attribute?.id}`}
-                        defaultValue={value}
-                    />
-                )
+                    <Box key={itemAttribute.id}>
+                        <Autocomplete
+                            fullWidth
+                            options={allAttribute}
+                            value={selectedValue}
+                            onChange={(_, value) => {
+                                setSelectedAttributes((prev) => ({
+                                    ...prev,
+                                    [attributeId]: value?.id ?? null,
+                                }));
+                            }}
+                            getOptionLabel={(option) =>
+                                `${option.code} - ${option.value}`
+                            }
+                            isOptionEqualToValue={(option, value) =>
+                                option.id === value.id
+                            }
+                            renderInput={(params) => (
+                                <TextField
+                                    {...params}
+                                    label={itemAttribute?.attribute?.name}
+                                    required
+                                />
+                            )}
+                        />
+
+                        <TextField
+                            name={`att-${attributeId}`}
+                            value={selectedValue?.value ?? ""}
+                            hidden
+                        />
+                    </Box>
+                );
             })}
 
-            <Typography>สต๊อกขั้นต่ำ {minimumStock ?? 0} ชิ้น</Typography>
+            <Typography>
+                สต๊อกขั้นต่ำ {minimumStock} ชิ้น
+            </Typography>
+
             <TextField
-                hidden
-                value={minimumStock}
                 name="minimumStock"
-            />
-            <Slider
-                value={minimumStock ?? 0}
-                onChange={changeMinimumStock}
-                step={1}
-                max={100}
+                value={minimumStock}
+                hidden
             />
 
+            <Slider
+                value={minimumStock}
+                onChange={changeMinimumStock}
+                step={1}
+                min={0}
+                max={100}
+            />
         </ButtonDialogForm>
-    )
-};
+    );
+}

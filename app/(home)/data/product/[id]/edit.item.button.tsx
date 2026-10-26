@@ -71,7 +71,7 @@ export default function EditProductButton({ item, itemTypes, attribute, warehous
 
             <Typography> ข้อมูล</Typography>
             <Stack
-                spacing={{ xs: 1, sm: 1 }}
+                spacing={{ xs: 1, sm: 2 }}
             // direction={{ xs: "row" }}
             >
                 <TextField

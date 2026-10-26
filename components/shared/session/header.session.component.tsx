@@ -1,4 +1,4 @@
-import { Box, Grid, Stack, Typography } from "@mui/material";
+import { Box, Grid, Typography } from "@mui/material";
 import React from "react";
 
 type prop = {
@@ -14,7 +14,7 @@ export default function HeaderSession({ children, title, subTitle, button, tag }
     return (
         <Grid sx={{}} size={1} columns={1} >
             <Grid sx={{}} container columns={12} size={1}>
-                <Grid size={{ xs: 10, md: 10 }} sx={{}}>
+                <Grid size={{ xs: 10, md: 11 }} sx={{}}>
                     <Typography component={Grid} size={10} variant="h5" >{title}</Typography>
                     <Typography variant="subtitle2" color="textDisabled" >{subTitle}</Typography>
                     {tag &&
@@ -25,7 +25,7 @@ export default function HeaderSession({ children, title, subTitle, button, tag }
                 </Grid>
                 {button &&
                     <Grid
-                        size={{ xs: 2, md: 2 }}
+                        size={{ xs: 2, md: 1 }}
                         sx={{
                             display: 'flex',
                             justifyContent: "end",
