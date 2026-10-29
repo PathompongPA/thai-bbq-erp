@@ -17,7 +17,7 @@ type Props = {
     units: Unit[];
 };
 
-export default function CreateBillOfMaterialButton({
+export default function CreateBillOfMaterialItemButton({
     materials,
     units,
     bomId,
