@@ -108,5 +108,8 @@ export async function updateProduct(
 export async function getVariant(variantId: number) {
   return await prisma.item_Variant.findFirst({
     where: { id: Number(variantId) },
+    include: {
+      bill_of_item: true,
+    },
   });
 }

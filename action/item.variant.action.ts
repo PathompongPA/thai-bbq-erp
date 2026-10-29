@@ -111,6 +111,12 @@ export async function createItemVariant(
           variantId: variant.id,
         })),
       });
+
+      await tx.bill_of_material.create({
+        data: {
+          variantId: variant.id,
+        },
+      });
     });
 
     return {

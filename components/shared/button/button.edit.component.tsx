@@ -5,9 +5,11 @@ export default function ButtonEdit() {
 
     return (
         <Tooltip title="แก้ไขรายการ" >
-            <IconButton>
-                <EditDocumentIcon />
-            </IconButton>
+            <span>
+                <IconButton>
+                    <EditDocumentIcon />
+                </IconButton>
+            </span>
         </Tooltip >
     )
 };

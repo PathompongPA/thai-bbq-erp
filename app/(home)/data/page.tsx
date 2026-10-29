@@ -1,6 +1,6 @@
 import { Stack } from "@mui/material";
 import ListData from "@/components/data/list.data.component";
-import { countMasterdata } from "@/action/masterdata.action";
+import { countMasterData } from "@/action/masterdata.action";
 import HeaderSession from "@/components/shared/session/header.session.component";
 
 export default async function DataPage() {
@@ -12,7 +12,7 @@ export default async function DataPage() {
                 title={title}
                 subTitle={subtitle}
             />
-            <ListData count={await countMasterdata()} />
+            <ListData count={await countMasterData()} />
         </Stack>
     )
 };

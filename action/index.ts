@@ -12,3 +12,14 @@ export interface Action_Interface {
   state: Action_State_interface;
   formdata: FormData;
 }
+
+export type Action_Form = (
+  state: {
+    success: boolean;
+    error?: unknown;
+  },
+  formData: FormData,
+) => Promise<{
+  success: boolean;
+  error?: unknown;
+}>;

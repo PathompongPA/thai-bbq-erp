@@ -22,7 +22,7 @@ export default function ButtonDialogForm({ title = "เพิ่มรายก�
                 <Button
                     fullWidth
                     onClick={on.open}
-                    variant="outlined"
+                    variant={variant === "create" ? 'contained' : "outlined"}
                     endIcon={
                         variant === "create" ?
                             <AddIcon fontSize="large" /> :

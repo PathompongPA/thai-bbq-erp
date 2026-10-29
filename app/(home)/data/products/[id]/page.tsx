@@ -2,17 +2,17 @@ import { getProduct } from "@/action/item.action";
 import { Box, Link, Stack, Typography } from "@mui/material";
 import { getSupplier, getSuppliers } from "@/action/supplier.action";
 import { getWarehouseType, getWarehouseTypes } from "@/action/warehouse.type.action";
-import ListVariantItems from "./list.variant.item.component";
 import { getItemVariants } from "@/action/item.variant.action";
-import CreateItemVariantButton from "./create.variant.item.button";
+import CreateItemVariantButton from "../../materials/[materialId]/create.item.variant.button";
 import { getAllAttribute } from "@/action/attribute.action";
 import Session from "@/components/shared/session/session.component";
 import SubSession from "@/components/shared/session/sub.session.component";
 import HeaderSession from "@/components/shared/session/header.session.component";
-import EditProductButton from "./edit.item.button";
+import EditItemButton from "../../materials/[materialId]/edit.item.button";
 import { getItemTypes } from "@/action/item.type.action";
-import AttributesItem from "./list.attribute.component";
+import AttributesItem from "../../materials/[materialId]/list.attribute";
 import { getItemAttributes } from "@/action/item.attribute.action";
+import ListVariantItems from "../../materials/[materialId]/list.item.variant";
 
 type param = Promise<{
     id: number
@@ -47,10 +47,10 @@ export default async function ProductIdPage({ params }: prop) {
             />
 
             <Session
-                columns={{ sm: 1, md: 3 }}
+                columns={{ sm: 1, md: 1 }}
                 title="ข้อมูลทั่วไป"
                 button={
-                    <EditProductButton
+                    <EditItemButton
                         item={product}
                         itemTypes={item_types}
                         attribute={attributes}
@@ -117,6 +117,7 @@ export default async function ProductIdPage({ params }: prop) {
                     item={product}
                     itemVariants={item_variant}
                     itemAttributes={itemAttributes}
+                    type="products"
                 />
             </Session>
         </Box>

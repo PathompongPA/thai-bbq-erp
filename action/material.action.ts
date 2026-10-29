@@ -14,6 +14,21 @@ export async function countMaterial() {
   });
 }
 
+export async function getMaterial(materialId: number) {
+  return await prisma.item.findFirst({
+    where: {
+      id: materialId,
+    },
+    include: {
+      itemType: true,
+      warehouseType: true,
+      supplier: true,
+      item_attributes: true,
+      variants: true,
+    },
+  });
+}
+
 export async function getMaterials(search: string = "") {
   return prisma.$transaction(async (tx) => {
     const item_type_product = await tx.item_type.findFirst({
@@ -23,8 +38,40 @@ export async function getMaterials(search: string = "") {
     });
     return await tx.item.findMany({
       where: {
-        item_typeId: item_type_product?.id,
-        OR: [{ name: { contains: search } }],
+        itemType: {
+          id: item_type_product?.id,
+        },
+        OR: [{ name: { contains: search } }, { name_en: { contains: search } }],
+      },
+      include: {
+        itemType: true,
+        warehouseType: true,
+        supplier: true,
+        item_attributes: true,
+        variants: true,
+      },
+    });
+  });
+}
+
+export async function getMaterialVariants(search: string = "") {
+  return prisma.$transaction(async (tx) => {
+    const item_type_product = await tx.item_type.findFirst({
+      where: {
+        name: "material",
+      },
+    });
+    return await tx.item_Variant.findMany({
+      where: {
+        item: {
+          itemType: {
+            id: item_type_product?.id,
+          },
+        },
+        OR: [{ sku: { contains: search } }],
+      },
+      include: {
+        item: true,
       },
     });
   });

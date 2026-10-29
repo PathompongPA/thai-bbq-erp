@@ -9,8 +9,8 @@ import NotFoundResult from "./not.found.result.component";
 import ReplayIcon from '@mui/icons-material/Replay';
 
 type prop = {
-    ButtonCreate: React.ReactNode
-    Results: React.ReactNode
+    ButtonCreate?: React.ReactNode
+    Results?: React.ReactNode
     amountResult: number
 }
 

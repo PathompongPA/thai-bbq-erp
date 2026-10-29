@@ -107,6 +107,9 @@ model Item {
 
   supplier   supplier? @relation(fields: [supplierId], references: [id])
   supplierId Int?
+
+  unit   Unit? @relation(fields: [unitId], references: [id])
+  unitId Int?
 }
 
 model Item_category {
@@ -210,22 +213,22 @@ model Bill_of_material {
 model Bill_of_material_items {
   id Int @id @default(autoincrement())
 
-  bill_of_materialId Int
-  billOfMaterial     Bill_of_material? @relation(fields: [bill_of_materialId], references: [id])
-
-  materialId Int
-  variant    Item_Variant? @relation(fields: [materialId], references: [id])
-
-  quantity Decimal @db.Decimal(3, 3)
+  quantity Decimal @db.Decimal(10, 3)
 
   note     String?
-  sequence Int
+  sequence Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   unitId Int?
   unit   Unit? @relation(fields: [unitId], references: [id])
+
+  bill_of_materialId Int
+  billOfMaterial     Bill_of_material? @relation(fields: [bill_of_materialId], references: [id])
+
+  materialId Int
+  variant    Item_Variant? @relation(fields: [materialId], references: [id])
 }
 
 model Unit {
@@ -237,7 +240,8 @@ model Unit {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  BOM Bill_of_material_items[]
+  BOM  Bill_of_material_items[]
+  item Item[]
 }
 
 model supplier {
@@ -274,4 +278,8 @@ model Status {
   id             Int              @id @default(autoincrement())
   name           String           @unique
   warehouse_type Warehouse_type[]
+}
+
+model Materials {
+  id Int @id @default(autoincrement())
 }

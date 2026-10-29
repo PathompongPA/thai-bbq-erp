@@ -1,4 +1,4 @@
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Box, Grid, Stack, Typography } from "@mui/material";
 import { getItem } from "@/action/item.action";
 import { getVariant, } from "@/action/product.variant.action";
 import Session from "@/components/shared/session/session.component";
@@ -10,6 +10,12 @@ import { getVariantAttribute } from "@/action/variant.attribuite.action";
 import { getItemAttributes } from "@/action/item.attribute.action";
 import SubSession from "@/components/shared/session/sub.session.component";
 import { getAllAttribute } from "@/action/attribute.action";
+import CreateBillOfMaterialButton from "./create.bill.of.material.button";
+import { getMaterialVariants } from "@/action/material.action";
+import { getUnits } from "@/action/unit.action";
+import { getBillOfMaterial } from "@/action/bill_of_material.action";
+import { get_BOM_items } from "@/action/bill_of_material.item.action";
+import EditBillOfMaterialItem from "./edit.BOM.item.button";
 
 type prop = {
     params: Promise<{
@@ -26,8 +32,12 @@ export default async function ProductVariantPage({ params }: prop) {
     const itemAttributes = await getItemAttributes(Number(id))
     const variantAttributes = await getVariantAttribute(Number(variantId))
     const attributes = await getAllAttribute()
+    const materials = await getMaterialVariants()
+    const units = await getUnits()
+    const BOM = await getBillOfMaterial(Number(variantId))
+    const bill_of_material_items = await get_BOM_items(Number(BOM?.id))
 
-    console.log("variant :  ", variant);
+    console.log("bom items :  ", bill_of_material_items);
     const title = `${variant?.sku} `
     const subtitle = `${item?.name}`
     return (
@@ -48,7 +58,7 @@ export default async function ProductVariantPage({ params }: prop) {
 
 
             <Session
-                columns={{ xs: 1, md: 2 }}
+                columns={{ xs: 1, md: 1 }}
                 title="ข้อมูลทั่วไป"
                 button={
                     <EditItemVariant
@@ -84,8 +94,30 @@ export default async function ProductVariantPage({ params }: prop) {
 
             </Session>
 
-            <Session title="ข้อมูลเพิ่มเติม" >
-                <Button>asdf</Button>
+            <Session
+                title="ส่วนผสม"
+                button={
+                    <CreateBillOfMaterialButton
+                        bomId={BOM?.id}
+                        materials={materials}
+                        units={units}
+                    />
+                }
+            >
+                {bill_of_material_items.map((_bill_item, key) =>
+                    <Grid key={key} size={1} container columns={8} sx={{ alignItems: "center" }}>
+                        <Grid size={5}> {_bill_item.variant?.sku} </Grid>
+                        <Grid size={2}> {Number(_bill_item.quantity).toFixed(2)}  {_bill_item.unit?.symbol} </Grid>
+                        <Grid size={1}>
+                            <EditBillOfMaterialItem
+                                bomId={BOM?.id}
+                                bom_item={bill_of_material_items[key]}
+                                materials={materials}
+                                units={units}
+                            />
+                        </Grid>
+                    </Grid>
+                )}
             </Session>
 
 

@@ -4,7 +4,7 @@ import { Button, Grid, List, Tooltip } from "@mui/material";
 import Link from "next/link";
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
-type ItemAttributeWithInclude = Prisma.Item_attributeGetPayload<{
+export type ItemAttributeWithInclude = Prisma.Item_attributeGetPayload<{
     include: {
         attribute: true
     }

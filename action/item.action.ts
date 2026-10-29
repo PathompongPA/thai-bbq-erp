@@ -181,7 +181,14 @@ export async function getProducts(search: string = "") {
           },
         ],
       },
-      include: { variants: true, itemType: true },
+
+      include: {
+        itemType: true,
+        warehouseType: true,
+        supplier: true,
+        item_attributes: true,
+        variants: true,
+      },
     });
   });
 }

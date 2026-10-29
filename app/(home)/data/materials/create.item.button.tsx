@@ -1,62 +1,43 @@
 "use client"
 import { createProduct } from "@/action/item.action";
-import { Autocomplete, Checkbox, FormControlLabel, FormGroup, Input, Slider, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography, } from "@mui/material";
+import { Autocomplete, Checkbox, FormControlLabel, FormGroup, Grid, Input, Slider, Stack, TextField, Typography, } from "@mui/material";
 
 import React, { useState } from "react";
-import type { Item_type, Warehouse_type, supplier } from "@/generated/prisma/client";
+import type { Item_type, Unit, Warehouse_type, supplier } from "@/generated/prisma/client";
 import { Attributes_type } from "@/action/attribute.action";
-import ButtonDialogForm from "../shared/button/button.dialog.create.component";
+import ButtonDialogForm from "../../../../components/shared/button/button.dialog.create.component";
 
 type prop = {
     itemTypes: Item_type[]
     attribute: Attributes_type[]
     warehouse_type: Warehouse_type[]
     suppliers: supplier[]
+    units: Unit[]
     name?: string
     titleBtn?: string
-    isProduct?: boolean
+    type: "product" | "material"
 }
 
-export default function CreateItemButton({ isProduct = true, titleBtn = "เพิ่มรายการ", name = "", itemTypes, attribute, warehouse_type, suppliers }: prop) {
+export default function CreateItemButton({ type, titleBtn = "เพิ่มรายการ", name = "", itemTypes, attribute, warehouse_type, suppliers, units }: prop) {
 
     const [dayOfInventory, setDayOfInventory] = useState<number>(30)
-    const [itemtype, setItemType] = useState<Item_type>(isProduct ? itemTypes[0] : itemTypes[1])
     const [warehouseTypeId, setWarehouseTypeId] = useState<number | undefined>(undefined)
     const [supplierId, setSupplierId] = useState<number | undefined>(undefined)
+    const [unit, setUnit] = useState<number | undefined>(undefined)
 
     const onChangeDayOfInventory = (e: Event, newState: number) => { setDayOfInventory(newState) }
-    const onChangeItemType = (e: React.MouseEvent<HTMLElement>, state: Item_type) => setItemType(state)
     const onChangeWarehouseType = (newState: number | undefined) => { setWarehouseTypeId(newState) }
     const onChangeSupplier = (newState: number | undefined) => { setSupplierId(newState) }
+    const onChangeUnit = (newState: number | undefined) => { setUnit(newState) }
 
+    const itemType = type === "product" ? itemTypes[0] : itemTypes[1]
     return (
+
         <ButtonDialogForm
             title={titleBtn}
             onSubmit={createProduct}
         >
-            <Typography>ประเภท</Typography>
-            <Input name="itemTypeId" value={itemtype.id} hidden />
-            <ToggleButtonGroup
-                value={itemtype}
-                onChange={onChangeItemType}
-                color="primary"
-                size="small"
-                exclusive
-                fullWidth
-            >
-                {itemTypes.map((_item, key) =>
-                    <ToggleButton
-                        key={key}
-                        value={_item}
-                        color="primary"
-                    >
-                        {_item.name}
-                    </ToggleButton>
-                )}
-            </ToggleButtonGroup>
-
-
-            <Typography> ข้อมูล</Typography>
+            <Input name="itemTypeId" value={itemType?.id} hidden />
             <Stack
                 spacing={{ xs: 1, md: 2 }}
             >
@@ -71,14 +52,12 @@ export default function CreateItemButton({ isProduct = true, titleBtn = "เพ�
                 <TextField
                     label="ชื่ออังกฤษ"
                     name="name_en"
-                    defaultValue={name}
                     fullWidth
                 />
 
                 <TextField
                     label="ชื่อย่อ"
                     name="code"
-                    defaultValue={name}
                     fullWidth
                 />
 
@@ -113,6 +92,20 @@ export default function CreateItemButton({ isProduct = true, titleBtn = "เพ�
                     )}
                 />
 
+                <Input name="unitId" value={unit || 0} hidden />
+                <Autocomplete
+                    fullWidth
+                    onChange={(e, value) => { onChangeUnit(value?.id) }}
+                    options={units}
+                    getOptionLabel={(option) => option.name}
+                    renderInput={(params) => (
+                        <TextField
+                            {...params}
+                            label="หน่วย"
+                            required
+                        />
+                    )}
+                />
             </Stack>
 
             <Typography> อายุในการเก็บ ({dayOfInventory} วัน)</Typography>
@@ -128,24 +121,27 @@ export default function CreateItemButton({ isProduct = true, titleBtn = "เพ�
             />
 
             <Typography>ข้อมูลที่ต้องการเก็บ</Typography>
-            <FormGroup>
-                {attribute.map((_item) => {
-                    return (
-                        <FormControlLabel
-                            key={_item.id}
-                            control={
-                                <Checkbox
-                                    id={`attribute-${_item.id}`}
-                                    name={"attributeIds"}
-                                    value={_item.id}
-                                    defaultChecked
+            <FormGroup >
+                <Grid container columns={{ xs: 2, md: 6 }}>
+                    {attribute.map((_item, key) => {
+                        return (
+                            <Grid key={key} size={1}>
+                                <FormControlLabel
+                                    control={
+                                        <Checkbox
+                                            id={`attribute-${_item.id}`}
+                                            name={"attributeIds"}
+                                            value={_item.id}
+                                            defaultChecked
+                                        />
+                                    }
+                                    label={_item.name}
                                 />
-                            }
-                            label={_item.name}
-                        />
-                    )
-                }
-                )}
+                            </Grid>
+                        )
+                    }
+                    )}
+                </Grid>
             </FormGroup>
 
         </ButtonDialogForm>

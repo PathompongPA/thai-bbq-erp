@@ -1,6 +1,6 @@
 "use client"
 
-import { Autocomplete, Checkbox, FormControlLabel, FormGroup, Input, Slider, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography, } from "@mui/material";
+import { Autocomplete, Checkbox, FormControlLabel, FormGroup, Grid, Input, Slider, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography, } from "@mui/material";
 
 import React, { useState } from "react";
 import type { Item_type, Prisma, Warehouse_type, supplier } from "@/generated/prisma/client";
@@ -26,7 +26,7 @@ type prop = {
     name?: string
 }
 
-export default function EditProductButton({ item, itemTypes, attribute, warehouse_type, suppliers, }: prop) {
+export default function EditItemButton({ item, itemTypes, attribute, warehouse_type, suppliers, }: prop) {
 
     const [dayOfInventory, setDayOfInventory] = useState<number | null | undefined>(item?.day_of_inventory)
     const [itemtype, setItemType] = useState<Item_type | null | undefined>(item?.itemType)
@@ -145,29 +145,32 @@ export default function EditProductButton({ item, itemTypes, attribute, warehous
 
             <Typography>ข้อมูลที่ต้องการเก็บ</Typography>
             <FormGroup>
-                {attribute.map((_attribute, key) => {
-                    console.log(_attribute.id === item?.item_attributes[key]?.id, _attribute.id, item?.item_attributes[key]?.attributeId, key);
-                    return (
-                        <FormControlLabel
-                            key={_attribute.id}
-                            control={
-                                <Checkbox
-                                    id={`attribute-${_attribute.id}`}
-                                    name={"attributeIds"}
-                                    value={_attribute.id}
-                                    defaultChecked={
-                                        item?.item_attributes.some(
-                                            (_itemAttribute) =>
-                                                _itemAttribute.attributeId === _attribute.id
-                                        ) ?? false
+                <Grid container columns={{ xs: 2, md: 6 }}>
+                    {attribute.map((_attribute, key) => {
+                        return (
+                            <Grid key={key} size={1}>
+                                <FormControlLabel
+                                    key={_attribute.id}
+                                    control={
+                                        <Checkbox
+                                            id={`attribute-${_attribute.id}`}
+                                            name={"attributeIds"}
+                                            value={_attribute.id}
+                                            defaultChecked={
+                                                item?.item_attributes.some(
+                                                    (_itemAttribute) =>
+                                                        _itemAttribute.attributeId === _attribute.id
+                                                ) ?? false
+                                            }
+                                        />
                                     }
+                                    label={_attribute.name}
                                 />
-                            }
-                            label={_attribute.name}
-                        />
-                    )
-                }
-                )}
+                            </Grid>
+                        )
+                    }
+                    )}
+                </Grid>
             </FormGroup>
 
         </ButtonDialogForm>
