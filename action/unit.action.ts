@@ -1,6 +1,6 @@
 "use server";
 import { prisma } from "@/lib/prisma";
-import { Action_State_interface } from ".";
+import { Action_Form, Action_State_interface } from ".";
 
 export async function countUnit() {
   return await prisma.unit.count();
@@ -37,3 +37,28 @@ export async function createUnit(
     };
   }
 }
+
+export const updateUnit: Action_Form = async (state, formdata) => {
+  try {
+    const unitId = Number(formdata.get("unitId"));
+    const name = formdata.get("name") as string;
+    const name_en = formdata.get("name_en") as string;
+    const symbol = formdata.get("symbol") as string;
+
+    if (!name)
+      return { ...state, success: false, error: "กรุณากรอก ชื่อ unit" };
+
+    await prisma.unit.update({
+      where: { id: unitId },
+      data: { name, name_en, symbol },
+    });
+
+    return { ...state, success: true };
+  } catch (error) {
+    return {
+      ...state,
+      success: false,
+      error,
+    };
+  }
+};

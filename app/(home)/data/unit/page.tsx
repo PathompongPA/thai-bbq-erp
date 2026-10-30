@@ -28,12 +28,14 @@ export default async function UnitPage({ searchParams }: prop) {
             >
                 <SearchBox
                     amountResult={units.length}
-                    Results={<ListUnit units={units} />}
                     ButtonCreate={
                         <CreateUnitButton
                             name={search}
                         />
                     }
+                    Results={
+                        <ListUnit units={units}
+                        />}
                 >
                 </SearchBox>
             </LayoutSubPageData>

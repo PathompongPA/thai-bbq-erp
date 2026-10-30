@@ -23,27 +23,28 @@ export default function ItemCard({ item, type }: prop) {
             component={Grid}
             size={1}
             sx={{
-                borderRadius: 2,
+                height: "100%",
             }}
         >
             <ListItemButton
                 LinkComponent={Link}
                 href={url}
                 sx={{
+                    height: "100%",
                     display: "flex",
                     padding: 0,
-                    borderRadius: 2,
+                    borderRadius: 4,
                     overflow: "hidden",
                     bgcolor: "divider",
                     border: 1,
                     borderColor: "divider"
                 }} >
-                <Grid container columns={12} sx={{ width: "100%" }} spacing={2}>
+                <Grid container columns={12} sx={{ width: "100%", height: "100%" }} spacing={2}>
                     <Grid size={5} sx={{ bgcolor: "divider", aspectRatio: 1 / 1 }}></Grid>
                     <Grid size={7} spacing={2} sx={{ padding: 2, alignContent: "center" }} >
                         <Stack spacing={2}>
                             <Stack spacing={0}>
-                                <Typography variant="h6" >{name ?? " - "} </Typography>
+                                <Typography variant="h6" noWrap >{name ?? " - "} </Typography>
                                 <Typography color="textSecondary" variant="caption"> {name_en ?? ` - `} </Typography>
                             </Stack>
                             <Stack spacing={0}>

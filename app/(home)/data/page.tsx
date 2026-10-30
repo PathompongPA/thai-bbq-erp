@@ -7,7 +7,7 @@ export default async function DataPage() {
     const title = "ระบบข้อมูลหลัก"
     const subtitle = "จัดการข้อมูลพื้นฐานที่ใช้ร่วมกันในระบบ"
     return (
-        <Stack sx={{ height: "100%" }} spacing={2}>
+        <Stack sx={{ height: "100%" }} spacing={3}>
             <HeaderSession
                 title={title}
                 subTitle={subtitle}

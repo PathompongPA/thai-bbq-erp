@@ -43,7 +43,10 @@ export default function LayoutSubPageData({ buttonCreate, children, title, subti
                     </Stack>
                 </Stack>
 
-                {buttonCreate}
+                <Stack>
+
+                    {buttonCreate}
+                </Stack>
 
             </Stack>
 

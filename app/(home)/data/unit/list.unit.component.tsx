@@ -1,24 +1,54 @@
-import ButtonEdit from "@/components/shared/button/button.edit.component"
+"use client"
+
 import { Unit } from "@/generated/prisma/client"
-import { List, ListItemButton, ListItemText } from "@mui/material"
+import { Grid, ListItemButton, Typography } from "@mui/material"
+import EditUnitButton from "./edit.unit.button"
 
 type prop = {
     units: Unit[]
 }
 export default function ListUnit({ units }: prop) {
     return (
-        <List>
+        <Grid
+            container
+            size={1}
+            columns={{ xs: 2, md: 5 }}
+            spacing={2}
+        >
             {units.map((unit, key) => {
                 return (
-                    <ListItemButton key={key}>
-                        <ListItemText>{unit.symbol}</ListItemText>
-                        <ListItemText>{unit.name_en}</ListItemText>
-                        <ListItemText>{unit.name}</ListItemText>
-                        <ButtonEdit />
-                    </ListItemButton>
+                    <Grid key={key} size={1}  >
+                        <ListItemButton sx={{ bgcolor: "divider", border: 1, borderColor: "divider", borderRadius: 4, padding: 2 }} key={key} >
+                            <Grid container columns={5} spacing={2}>
+
+                                <Grid container size={3} columns={1} spacing={0}>
+                                    <Grid size={1} component={Typography} variant="h6">{unit.name}</Grid>
+                                    <Grid size={1} component={Typography} variant="subtitle1" color="textDisabled">{unit.name_en}</Grid>
+                                </Grid>
+
+                                <Grid
+                                    sx={{
+                                        display: "flex",
+                                        justifyContent: "center",
+                                        alignItems: "center",
+                                    }}
+                                    size={2}
+                                    component={Typography}
+                                    variant="h5"
+                                    color="textSecondary"
+                                >
+                                    ({unit.symbol})
+                                </Grid>
+
+                                <Grid size={5}>
+                                    <EditUnitButton unit={unit} />
+                                </Grid>
+                            </Grid>
+                        </ListItemButton>
+                    </Grid>
                 )
             })}
-        </List>
+        </Grid>
     )
 
 };

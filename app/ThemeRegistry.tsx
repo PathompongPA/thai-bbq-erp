@@ -62,7 +62,9 @@ export default function ThemeRegistry({
                 components: {
                     MuiTypography: {
                         styleOverrides: {
-                            root: {}
+                            root: {
+
+                            }
                         }
                     },
                     MuiListItemButton: {

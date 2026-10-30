@@ -71,7 +71,7 @@ export default function ListData({ count }: prop) {
             }}
             columns={{
                 xs: 2,
-                md: 4
+                md: 4,
             }}
         >
             {data.map((item, key) =>
