@@ -12,13 +12,13 @@ export default function ListUnit({ units }: prop) {
         <Grid
             container
             size={1}
-            columns={{ xs: 2, md: 5 }}
+            columns={{ xs: 2, md: 4 }}
             spacing={2}
         >
             {units.map((unit, key) => {
                 return (
                     <Grid key={key} size={1}  >
-                        <ListItemButton sx={{ bgcolor: "divider", border: 1, borderColor: "divider", borderRadius: 4, padding: 2 }} key={key} >
+                        <ListItemButton sx={{ bgcolor: "divider", border: 1, borderColor: "divider", borderRadius: 4, padding: 3 }} key={key} >
                             <Grid container columns={5} spacing={2}>
 
                                 <Grid container size={3} columns={1} spacing={0}>

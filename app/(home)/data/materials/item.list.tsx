@@ -23,7 +23,7 @@ export default function ListItems({ items, type }: prop) {
             component={Grid}
             container
             spacing={2}
-            columns={{ xs: 1, md: 4 }}
+            columns={{ xs: 1, md: 3 }}
             sx={{}}
         >
             {items.map((_item, key) =>

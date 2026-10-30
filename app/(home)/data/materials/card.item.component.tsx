@@ -41,7 +41,7 @@ export default function ItemCard({ item, type }: prop) {
                 }} >
                 <Grid container columns={12} sx={{ width: "100%", height: "100%" }} spacing={2}>
                     <Grid size={5} sx={{ bgcolor: "divider", aspectRatio: 1 / 1 }}></Grid>
-                    <Grid size={7} spacing={2} sx={{ padding: 2, alignContent: "center" }} >
+                    <Grid size={7} spacing={2} sx={{ padding: 3, alignContent: "center" }} >
                         <Stack spacing={2}>
                             <Stack spacing={0}>
                                 <Typography variant="h6" noWrap >{name ?? " - "} </Typography>

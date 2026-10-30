@@ -30,7 +30,7 @@ export default function LayoutSubPageData({ buttonCreate, children, title, subti
                     direction={"row"}
                     spacing={2}
                 >
-                    <Stack >
+                    <Stack spacing={1}>
                         <Typography variant="h5" >
                             {title}
                         </Typography>

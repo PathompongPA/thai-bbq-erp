@@ -261,8 +261,14 @@ model Warehouse {
 }
 
 model Warehouse_type {
-  id   Int    @id @default(autoincrement())
-  name String @unique
+  id Int @id @default(autoincrement())
+
+  code           String?
+  name           String  @unique
+  name_en        String?
+  description    String?
+  minTemperature Int?
+  maxTemperature Int?
 
   item      Item[]
   warehouse Warehouse[]
