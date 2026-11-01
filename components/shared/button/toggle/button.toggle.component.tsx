@@ -11,13 +11,14 @@ type ButtonToggleStatusType = {
 }
 
 export default function ButtonToggleSearchParam({ searchName = "status", searchValue, title, value }: ButtonToggleStatusType) {
-    const isActive = searchValue === value
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
     const values = searchParams.getAll(searchName);
     const selected = values.includes(value);
+
+    const isActive = values.length === 0 || searchValue === value
 
     const handleToggle = () => {
         const params = new URLSearchParams(searchParams.toString());
