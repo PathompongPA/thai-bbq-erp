@@ -4,21 +4,21 @@ import { Autocomplete, Checkbox, FormControlLabel, FormGroup, Grid, Input, Slide
 
 import React, { useState } from "react";
 import type { Item_type, Unit, Warehouse_type, supplier } from "@/generated/prisma/client";
-import { Attributes_type } from "@/action/attribute.action";
 import ButtonDialogForm from "../../../../components/shared/button/button.dialog.create.component";
+import { Attribute_Type } from "@/action/attribute.action";
 
 type prop = {
     itemTypes: Item_type[]
-    attribute: Attributes_type[]
+    attribute: Attribute_Type[]
     warehouse_type: Warehouse_type[]
     suppliers: supplier[]
     units: Unit[]
     name?: string
     titleBtn?: string
-    type: "product" | "material"
+    type: "FG" | "RAW"
 }
 
-export default function CreateItemButton({ type, titleBtn = "เพิ่มรายการ", name = "", itemTypes, attribute, warehouse_type, suppliers, units }: prop) {
+export default function CreateItemButton({ titleBtn = "เพิ่มรายการ", name = "", itemTypes, attribute, warehouse_type, suppliers, units, type = "RAW" }: prop) {
 
     const [dayOfInventory, setDayOfInventory] = useState<number>(30)
     const [warehouseTypeId, setWarehouseTypeId] = useState<number | undefined>(undefined)
@@ -30,7 +30,7 @@ export default function CreateItemButton({ type, titleBtn = "เพิ่มร�
     const onChangeSupplier = (newState: number | undefined) => { setSupplierId(newState) }
     const onChangeUnit = (newState: number | undefined) => { setUnit(newState) }
 
-    const itemType = type === "product" ? itemTypes[0] : itemTypes[1]
+    const itemType = itemTypes.filter((type) => type.code === "RAW")[0]
     return (
 
         <ButtonDialogForm
@@ -78,19 +78,21 @@ export default function CreateItemButton({ type, titleBtn = "เพิ่มร�
                 />
 
                 <Input name="supplierId" value={supplierId || 0} hidden />
-                <Autocomplete
-                    fullWidth
-                    onChange={(e, value) => { onChangeSupplier(value?.id) }}
-                    options={suppliers}
-                    getOptionLabel={(option) => option.name}
-                    renderInput={(params) => (
-                        <TextField
-                            {...params}
-                            label="ซัพพลายเออร์"
-                            required
-                        />
-                    )}
-                />
+                {type === "RAW" &&
+                    <Autocomplete
+                        fullWidth
+                        onChange={(e, value) => { onChangeSupplier(value?.id) }}
+                        options={suppliers}
+                        getOptionLabel={(option) => option.name}
+                        renderInput={(params) => (
+                            <TextField
+                                {...params}
+                                label="ซัพพลายเออร์"
+                                required
+                            />
+                        )}
+                    />
+                }
 
                 <Input name="unitId" value={unit || 0} hidden />
                 <Autocomplete

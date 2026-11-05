@@ -26,7 +26,11 @@ export async function getWarehouseType(id: number) {
 export async function getWarehouseTypes(search: string = "") {
   return await prisma.warehouse_type.findMany({
     where: {
-      OR: [{ name: { contains: search } }],
+      OR: [
+        { name: { contains: search } },
+        { name_en: { contains: search } },
+        { code: { contains: search } },
+      ],
     },
   });
 }

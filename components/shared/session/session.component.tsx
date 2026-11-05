@@ -21,7 +21,7 @@ export default function Session({
 
 }: prop) {
     return (
-        <Grid columns={1} spacing={{ xs: 2, md: 2 }} container sx={{ py: variant === "header" ? 0 : 2 }}>
+        <Grid columns={1} spacing={{ xs: 2, md: 4 }} container sx={{ py: variant === "header" ? 0 : 2, }}>
             {title &&
                 <Grid size={1} container columns={12}  >
                     <Grid size={{ xs: 6, md: 10 }} >

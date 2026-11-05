@@ -23,8 +23,6 @@ export default function ChipToggleActive({ onSubmit, isActive = true, id, name }
         }
     }, [padding, router, state.success])
 
-    console.log("padding : ", padding);
-
     return (
         <form action={formAction} className="w-full">
             <TextField name={name} value={id} hidden />

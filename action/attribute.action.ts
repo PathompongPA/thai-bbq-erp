@@ -1,11 +1,9 @@
 "use server";
 
-import { Attribute } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { Action_State_interface } from ".";
 import { revalidatePath } from "next/cache";
-
-export type Attributes_type = Attribute;
 
 export interface Action_interface {
   state: Action_State_interface;
@@ -15,6 +13,15 @@ export interface Action_interface {
 export async function countAttribute() {
   return await prisma.attribute.count();
 }
+
+const attribute_include = {
+  attributeValue: true,
+  item_attribute: true,
+} satisfies Prisma.AttributeInclude;
+
+export type Attribute_Type = Prisma.AttributeGetPayload<{
+  include: typeof attribute_include;
+}>;
 
 export async function getAllAttribute(search = "") {
   return await prisma.attribute.findMany({
@@ -27,34 +34,32 @@ export async function getAllAttribute(search = "") {
         },
       ],
     },
-    include: {
-      attributeValue: true,
-      item_attribute: true,
-      variantAttribute: true,
-    },
+    include: attribute_include,
   });
 }
 
 export async function getAttribute(id?: number) {
   return await prisma.attribute.findFirst({
-    where: {
-      id,
-    },
-    include: {
-      attributeValue: true,
-      variantAttribute: true,
-      item_attribute: true,
-    },
+    where: { id },
+    include: attribute_include,
   });
 }
+
+const variant_attribute_include = {
+  variant: true,
+  attributeValue: true,
+} satisfies Prisma.VariantAttributeInclude;
+
+export type Variant_Attribute_Type = Prisma.VariantAttributeGetPayload<{
+  include: typeof variant_attribute_include;
+}>;
+
 export async function getVariantAttributes(variantId?: number) {
   return await prisma.variantAttribute.findMany({
     where: {
       variantId,
     },
-    include: {
-      attribute: true,
-    },
+    include: variant_attribute_include,
   });
 }
 

@@ -30,7 +30,6 @@ export default async function MaterialVariantPage({ params }: prop) {
     const units = await getUnits()
     const materials = await getMaterialVariants()
 
-    console.log("bom items :  ", bill_of_material_items);
     return (
         <ItemVariantDetailPage
             units={units}

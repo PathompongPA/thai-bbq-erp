@@ -1,16 +1,9 @@
-import { editAttribute } from "@/action/attribute.action";
+import { Attribute_Type, editAttribute } from "@/action/attribute.action";
 import ButtonDialogForm from "@/components/shared/button/button.dialog.create.component";
-import { Prisma } from "@/generated/prisma/client";
 import { TextField } from "@mui/material";
 
 type prop = {
-    attribute: Prisma.AttributeGetPayload<{
-        include: {
-            attributeValue: true,
-            variantAttribute: true,
-            item_attribute: true
-        }
-    }> | null
+    attribute: Attribute_Type | null
 
 }
 export default function EditAttributeButton({ attribute }: prop) {

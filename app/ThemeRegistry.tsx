@@ -13,7 +13,13 @@ import {
     ThemeProvider,
 } from "@mui/material";
 
+import type { } from "@mui/x-date-pickers/themeAugmentation";
 import { createTheme } from "@mui/material/styles";
+
+import dayjs from "dayjs";
+import "dayjs/locale/th";
+import buddhistEra from "dayjs/plugin/buddhistEra";
+dayjs.extend(buddhistEra);
 
 type ThemeMode = "light" | "dark";
 
@@ -45,10 +51,10 @@ export default function ThemeRegistry({
                 palette: {
                     mode,
                     primary: {
-                        main: "#E87522",
+                        main: mode === "dark" ? "#CC6821" : "#CC4A00",
                     },
                     secondary: {
-                        main: "#A33B24"
+                        main: mode === "dark" ? "#2E2823" : "#F5F5F5"
                     },
                     background: {
                         default: mode === "dark" ? "#171615" : "#ffffff",
@@ -58,9 +64,62 @@ export default function ThemeRegistry({
                         primary: mode === "dark" ? "#ffffff" : "#212121",
                         secondary: mode === "dark" ? "#BDBDBD" : "#666666",
                     },
-                    divider: mode === "dark" ? "#383838" : "#f5f5f5",
+                    divider: mode === "dark" ? "#383838" : "#F7F7F7",
                 },
                 components: {
+                    MuiTableCell: {
+                        styleOverrides: {
+                            root: {
+                                borderBottom: 'none',
+                            },
+                        },
+                    },
+                    MuiPickerPopper: {
+                        styleOverrides: {
+                            paper: {
+                                cursor: "pointer",
+                                borderRadius: 16,
+                                overflow: "hidden",
+                            },
+                        },
+                    },
+
+                    MuiDateCalendar: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 16,
+                            },
+                        },
+                    },
+                    MuiPickersOutlinedInput: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 24,
+                            },
+                        },
+                    },
+                    MuiOutlinedInput: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 24,
+                            },
+                        },
+                    },
+
+                    MuiTextField: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 16
+                            }
+                        }
+                    },
+                    MuiDialog: {
+                        styleOverrides: {
+                            paper: {
+                                borderRadius: 17
+                            }
+                        }
+                    },
                     MuiDivider: {
                         styleOverrides: {
                             root: ({ theme }) => ({
@@ -87,13 +146,6 @@ export default function ThemeRegistry({
                         styleOverrides: {
                             root: {
                                 borderRadius: 24
-                            }
-                        }
-                    },
-                    MuiOutlinedInput: {
-                        styleOverrides: {
-                            root: {
-                                borderRadius: 8
                             }
                         }
                     },

@@ -38,7 +38,7 @@ export default async function ProductIdPage({ params }: prop) {
     const attributeItem = await getItemAttributes(Number(id))
     const item_types = await getItemTypes()
     const itemAttributes = await getItemAttributes(Number(product?.id))
-    console.log("attribute : ", attributes);
+
     return (
         <Box>
             <HeaderSession
@@ -106,8 +106,9 @@ export default async function ProductIdPage({ params }: prop) {
                     <CreateItemVariantButton
                         itemId={product?.id}
                         itemName={product?.name}
-                        itemAttribute={itemAttributes}
+                        itemAttributes={itemAttributes}
                         attributes={attributes}
+                        itemType="FG"
                     />
 
                 }

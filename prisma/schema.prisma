@@ -1,8 +1,5 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client-js"
   output   = "../generated/prisma/client"
@@ -23,6 +20,9 @@ model User {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  assignment    Assignment[]
+  manufacturing Manufacturing[]
 }
 
 model Role {
@@ -151,21 +151,22 @@ model Item_Variant {
 
   variantAttribute VariantAttribute[]
 
-  bill_of_material Bill_of_material?
-  bill_of_item     Bill_of_material_items[]
+  bill_of_material  Bill_of_material?
+  bill_of_item      Bill_of_material_items[]
+  manufacturingItem manufacturing_item[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model VariantAttribute {
-  id          Int    @id @default(autoincrement())
-  value       String
-  variantId   Int
-  attributeId Int
+  id Int @id @default(autoincrement())
 
+  variantId Int
   variant   Item_Variant? @relation(fields: [variantId], references: [id])
-  attribute Attribute?    @relation(fields: [attributeId], references: [id])
+
+  attributeValue   AttributeValue? @relation(fields: [attributeValueId], references: [id])
+  attributeValueId Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -180,9 +181,8 @@ model Attribute {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  variantAttribute VariantAttribute[]
-  item_attribute   Item_attribute[]
-  attributeValue   AttributeValue[]
+  item_attribute Item_attribute[]
+  attributeValue AttributeValue[]
 }
 
 model AttributeValue {
@@ -195,12 +195,15 @@ model AttributeValue {
   attributeId Int?
   attribute   Attribute? @relation(fields: [attributeId], references: [id])
 
+  variantAttribute VariantAttribute[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Bill_of_material {
-  id        Int           @id @default(autoincrement())
+  id Int @id @default(autoincrement())
+
   variantId Int           @unique
   variant   Item_Variant? @relation(fields: [variantId], references: [id])
 
@@ -288,4 +291,79 @@ model Status {
 
 model Materials {
   id Int @id @default(autoincrement())
+}
+
+model Manufacturing_Operation_Status {
+  id      Int    @id @default(autoincrement())
+  name    String
+  name_en String
+
+  manufacturing Manufacturing[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Manufacturing_Schedule_Status {
+  id      Int    @id @default(autoincrement())
+  name    String
+  name_en String
+
+  manufacturing Manufacturing[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Manufacturing {
+  id   Int     @id @default(autoincrement())
+  code String?
+
+  plannedStartAt DateTime?
+  plannedEndAt   DateTime?
+
+  actualStartAt DateTime?
+  actualEndAt   DateTime?
+
+  user_assigned User? @relation(fields: [assigned], references: [id])
+  assigned      Int?
+
+  manufacturingScheduleStatus Manufacturing_Schedule_Status? @relation(fields: [schedule_status_id], references: [id])
+  schedule_status_id          Int?
+
+  manufacturingOperationStatus Manufacturing_Operation_Status? @relation(fields: [operation_status_id], references: [id])
+  operation_status_id          Int?
+
+  assignee Assignment[]
+  products manufacturing_item[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model manufacturing_item {
+  id Int @id @default(autoincrement())
+
+  plannedQuantity Int
+  actualQuantity  Int?
+  note            String?
+
+  manufacturing   Manufacturing? @relation(fields: [manufacturingId], references: [id])
+  manufacturingId Int?
+
+  itemVariant    Item_Variant? @relation(fields: [item_VariantId], references: [id])
+  item_VariantId Int?
+}
+
+model Assignment {
+  id Int @id @default(autoincrement())
+
+  user   User? @relation(fields: [userId], references: [id])
+  userId Int?
+
+  manufacturing   Manufacturing? @relation(fields: [manufacturingId], references: [id])
+  manufacturingId Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

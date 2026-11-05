@@ -77,13 +77,14 @@ export default function DialogForm({
             open={isOpen}
             onClose={isPending ? undefined : onClose}
             maxWidth="md"
+            keepMounted={false}
             fullWidth
         >
-            <form action={formAction}>
-                <DialogTitle>{title}</DialogTitle>
+            <form action={formAction} className="">
+                <DialogTitle sx={{}} variant="h5">{title}</DialogTitle>
 
-                <DialogContent sx={{ overflow: "auto" }}>
-                    <Stack spacing={2} sx={{ py: 1 }}>
+                <DialogContent sx={{ overflow: "scroll", maxHeight: "65vh" }}>
+                    <Stack spacing={2} >
                         {children}
                     </Stack>
 
@@ -96,7 +97,9 @@ export default function DialogForm({
                     )}
                 </DialogContent>
 
-                <DialogActions>
+                <DialogActions
+                    sx={{ padding: 2 }}
+                >
                     <Button
                         type="button"
                         onClick={onClose}

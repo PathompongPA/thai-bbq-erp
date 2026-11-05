@@ -4,6 +4,7 @@ import "./globals.css";
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import ThemeRegistry from "./ThemeRegistry";
 import type { Viewport } from "next";
+import DatePickerProvider from "@/components/shared/datePicker/date.picker.provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,8 +37,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-screen h-full flex flex-col ">
         <AppRouterCacheProvider>
           <ThemeRegistry>
-            {/* <SplashScreen /> */}
-            {children}
+            <DatePickerProvider>
+              {/* <SplashScreen /> */}
+              {children}
+            </DatePickerProvider>
           </ThemeRegistry>
         </AppRouterCacheProvider>
       </body>

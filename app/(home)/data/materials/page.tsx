@@ -24,7 +24,6 @@ export default async function MaterialsPage({ searchParams }: Props) {
     const suppliers = await getSuppliers()
     const units = await getUnits()
 
-    console.log("material page : ", materials);
     return (
         <ItemsPage
             search={search ?? ""}

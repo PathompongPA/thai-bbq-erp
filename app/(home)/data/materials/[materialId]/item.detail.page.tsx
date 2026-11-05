@@ -7,6 +7,8 @@ import EditItemButton from "./edit.item.button";
 import AttributesItem, { ItemAttributeWithInclude } from "./list.attribute";
 import CreateItemVariantButton from "./create.item.variant.button";
 import ListVariantItems from "./list.item.variant";
+import { Item_Variant_Type } from "@/action/item.variant.action";
+import { Attribute_Type, } from "@/action/attribute.action";
 
 type prop = {
     item: Prisma.ItemGetPayload<{
@@ -18,13 +20,7 @@ type prop = {
         }
     }> | null
 
-    attributes: Prisma.AttributeGetPayload<{
-        include: {
-            attributeValue: true,
-            item_attribute: true,
-            variantAttribute: true,
-        },
-    }>[] | []
+    attributes: Attribute_Type[] | []
 
     item_attribute: ItemAttributeWithInclude[]
     warehouse_types: Warehouse_type[] | []
@@ -34,15 +30,7 @@ type prop = {
 
     type: "product" | "material"
 
-    item_variant: Prisma.Item_VariantGetPayload<{
-        include: {
-            variantAttribute: {
-                include: {
-                    attribute: true,
-                },
-            },
-        }
-    }>[] | []
+    item_variant: Item_Variant_Type[] | []
 }
 
 export default async function ItemDetail({ item, warehouse_types, item_type, suppliers, item_variant, attributes, item_attribute }: prop) {
@@ -116,8 +104,9 @@ export default async function ItemDetail({ item, warehouse_types, item_type, sup
                     <CreateItemVariantButton
                         itemId={item?.id}
                         itemName={item?.name}
-                        itemAttribute={item_attribute}
+                        itemAttributes={item_attribute}
                         attributes={attributes}
+                        itemType="RAW"
                     />
                 }
                 title="รูปแบบ"

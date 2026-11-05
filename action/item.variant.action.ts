@@ -1,6 +1,8 @@
 "use server";
 
 import { Action_State_interface } from "@/action";
+import { Attribute_Value_State_Type } from "@/app/(home)/data/materials/[materialId]/create.item.variant.button";
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
 export async function toggleActiveVariant(
@@ -26,18 +28,29 @@ export async function toggleActiveVariant(
   }
 }
 
-export async function getItemVariants(itemId: number) {
-  return await prisma.item_Variant.findMany({
-    where: { itemId },
+const item_variant_include = {
+  variantAttribute: {
     include: {
-      variantAttribute: {
+      attributeValue: {
         include: {
           attribute: true,
         },
       },
+      variant: true,
     },
+  },
+} satisfies Prisma.Item_VariantInclude;
+
+export type Item_Variant_Type = Prisma.Item_VariantGetPayload<{
+  include: typeof item_variant_include;
+}>;
+
+export async function getItemVariants(itemId: number) {
+  return await prisma.item_Variant.findMany({
+    where: { itemId },
+    include: item_variant_include,
     orderBy: {
-      price: "asc",
+      sku: "asc",
     },
   });
 }
@@ -50,15 +63,12 @@ export async function createItemVariant(
     const itemId = Number(formdata.get("itemId"));
     const price = Number(formdata.get("price"));
     const minimum_stock = Number(formdata.get("minimumStock"));
+    const itemType = formdata.get("itemType") as string;
 
     // ดึง Attribute ทั้งหมดจาก FormData
-    const attributes = Array.from(formdata.entries())
-      .filter(([key]) => /^att-\d+$/.test(key))
-      .map(([key, value]) => ({
-        attributeId: Number(key.replace("att-", "")),
-        value: String(value),
-      }))
-      .filter((attribute) => attribute.value !== "");
+    const attributes = JSON.parse(
+      formdata.get("attributeValue") as string,
+    ) as Attribute_Value_State_Type[];
 
     if (!Number.isInteger(itemId) || itemId <= 0) {
       throw new Error("ไม่พบข้อมูลสินค้า");
@@ -86,29 +96,23 @@ export async function createItemVariant(
         throw new Error("ไม่พบสินค้า");
       }
 
-      // สร้าง SKU จากค่าที่เลือก
-      const skuSuffix = attributes
-        .map(({ value }) => value.trim().toUpperCase())
-        .join("-");
-
-      const sku = `${item.code}-${skuSuffix}`;
-
       // สร้าง Variant
+      const amount_variant = await tx.item_Variant.count();
+      const sku = `${itemType}-${String(amount_variant + 1).padStart(3, "0")}`;
       const variant = await tx.item_Variant.create({
         data: {
+          sku,
           itemId: item.id,
           price,
           minimum_stock,
-          sku,
         },
       });
 
       // สร้างความสัมพันธ์ Attribute กับ Variant
       await tx.variantAttribute.createMany({
-        data: attributes.map(({ attributeId, value }) => ({
-          attributeId,
-          value,
+        data: attributes.map(({ attributeValueId }) => ({
           variantId: variant.id,
+          attributeValueId,
         })),
       });
 

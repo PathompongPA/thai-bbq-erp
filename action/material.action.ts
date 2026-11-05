@@ -33,7 +33,7 @@ export async function getMaterials(search: string = "") {
   return prisma.$transaction(async (tx) => {
     const item_type_product = await tx.item_type.findFirst({
       where: {
-        name: "material",
+        code: "RAW",
       },
     });
     return await tx.item.findMany({
@@ -58,7 +58,7 @@ export async function getMaterialVariants(search: string = "") {
   return prisma.$transaction(async (tx) => {
     const item_type_product = await tx.item_type.findFirst({
       where: {
-        name: "material",
+        code: "RAW",
       },
     });
     return await tx.item_Variant.findMany({

@@ -34,8 +34,6 @@ export default async function ProductVariantPage({ params }: prop) {
     const BOM = await getBillOfMaterial(Number(variantId))
     const bill_of_material_items = await get_BOM_items(Number(BOM?.id))
 
-    console.log("bom items :  ", bill_of_material_items);
-
     return (
         <ItemVariantDetailPage
             type="products"
@@ -51,14 +49,6 @@ export default async function ProductVariantPage({ params }: prop) {
                     units={units}
                 />
             }
-            // buttonEditBillOfMaterial={
-            //     <EditBillOfMaterialItem
-            //         bomId={BOM?.id}
-            //         bom_item={bill_of_material_items[key]}
-            //         materials={materials}
-            //         units={units}
-            //     />
-            // }
             buttonEditItemVariant={
                 <EditItemVariant
                     itemVariant={variant}

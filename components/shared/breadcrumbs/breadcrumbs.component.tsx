@@ -8,11 +8,10 @@ import {
     Link as MuiLink,
     Typography,
 } from "@mui/material";
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 
 function formatSegment(segment: string) {
     return decodeURIComponent(segment)
-        .replace(/[-_]+/g, " ")
+        // .replace(/[-_]+/g, " ")
         .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
@@ -24,7 +23,6 @@ export default function AutoBreadcrumbs() {
     return (
         <Breadcrumbs
             aria-label="breadcrumb"
-        // separator={<NavigateNextIcon />}
         >
             <MuiLink
                 variant="caption"

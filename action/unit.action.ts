@@ -9,7 +9,11 @@ export async function countUnit() {
 export async function getUnits(search: string = "") {
   return await prisma.unit.findMany({
     where: {
-      OR: [{ name: { contains: search } }],
+      OR: [
+        { name: { contains: search } },
+        { name_en: { contains: search } },
+        { symbol: { contains: search } },
+      ],
     },
   });
 }

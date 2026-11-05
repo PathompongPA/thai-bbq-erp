@@ -3,6 +3,7 @@ import LayoutSubPageData from "../sub.page.data.layout";
 import ListItems from "./item.list";
 import { Item_type, Prisma, supplier, Unit, Warehouse_type } from "@/generated/prisma/client";
 import CreateItemButton from "@/app/(home)/data/materials/create.item.button";
+import { Attribute_Type } from "@/action/attribute.action";
 
 export type Items_Page_Type = {
     search: string
@@ -16,13 +17,7 @@ export type Items_Page_Type = {
         },
     }>[] | []
 
-    attributes: Prisma.AttributeGetPayload<{
-        include: {
-            attributeValue: true,
-            item_attribute: true,
-            variantAttribute: true,
-        },
-    }>[] | []
+    attributes: Attribute_Type[] | []
     warehouse_types: Warehouse_type[] | []
     item_type: Item_type[] | []
     suppliers: supplier[] | []

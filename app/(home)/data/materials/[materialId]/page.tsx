@@ -6,7 +6,8 @@ import { getItemTypes } from "@/action/item.action"
 import { getSuppliers } from "@/action/supplier.action"
 import { getUnits } from "@/action/unit.action"
 import { getItemAttributes } from "@/action/item.attribute.action"
-import { getItemVariants } from "@/action/item.variant.action"
+import { getItemVariants, Item_Variant_Type } from "@/action/item.variant.action"
+import { getVariantAttribute } from "@/action/variant.attribuite.action"
 
 
 type prop = {
@@ -21,7 +22,7 @@ export default async function MaterialIdPage({ params }: prop) {
     const { materialId } = await params
     const material = await getMaterial(Number(materialId))
     const itemAttributes = await getItemAttributes(Number(material?.id))
-    const itemVariants = await getItemVariants(Number(materialId))
+    const itemVariants: Item_Variant_Type[] = await getItemVariants(Number(materialId))
 
     const attributes = await getAllAttribute()
     const warehouse_types = await getWarehouseTypes()

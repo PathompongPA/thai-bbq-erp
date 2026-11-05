@@ -1,5 +1,6 @@
 "use client";
 
+import { Attribute_Type } from "@/action/attribute.action";
 import { createItemVariant } from "@/action/item.variant.action";
 import ButtonDialogForm from "@/components/shared/button/button.dialog.create.component";
 import { Prisma } from "@/generated/prisma/client";
@@ -15,35 +16,51 @@ import { useState } from "react";
 type Prop = {
     itemId: number | undefined;
     itemName: string | undefined | null;
-    itemAttribute:
+    itemAttributes:
     | Prisma.Item_attributeGetPayload<{ include: { attribute: true } }>[]
     | null;
-    attributes:
-    | Prisma.AttributeGetPayload<{
-        include: {
-            attributeValue: true;
-            item_attribute: true;
-            variantAttribute: true;
-        };
-    }>[]
-    | undefined;
+    attributes: Attribute_Type[] | [];
+    itemType: "FG" | "RAW"
 };
+
+export type Attribute_Value_State_Type = {
+    attributeId: number
+    attributeValueId: number
+}
 
 export default function CreateItemVariantButton({
     itemId,
     itemName,
-    itemAttribute,
     attributes,
+    itemAttributes,
+    itemType = "FG"
 }: Prop) {
     const [minimumStock, setMinimumStock] = useState<number>(20);
-
-    const [state, setState] = useState<
-        { id: number; value: string }[]
-    >([]);
-
+    const [state, setState] = useState<Attribute_Value_State_Type[]>([]);
     const changeMinimumStock = (_: Event, newValue: number) => {
         setMinimumStock(newValue);
     };
+
+    const changeAttributeValue = (attributeId: number, attributeValueId: number,) => {
+        setState((prev) => {
+
+            const isAttributeEmpty = attributeId === null
+            const isSelected = prev.some((item) => item.attributeId === attributeId);
+
+            if (isAttributeEmpty) { return prev.filter((item) => item.attributeId !== attributeId) }
+            if (isSelected) {
+                return prev.map((item) =>
+                    item.attributeId === attributeId
+                        ? { attributeId, attributeValueId } : item
+                );
+            }
+
+            return [
+                ...prev,
+                { attributeId, attributeValueId },
+            ];
+        });
+    }
 
     return (
         <ButtonDialogForm
@@ -67,74 +84,19 @@ export default function CreateItemVariantButton({
 
             <Typography>ข้อมูล</Typography>
 
-            {itemAttribute?.map((_itemAttribute) => {
+            <TextField hidden value={JSON.stringify(state)} name="attributeValue" />
+            <TextField hidden value={itemType} name="itemType" />
+            {itemAttributes?.map((_itemAttribute) => {
                 const attributeId = _itemAttribute.attributeId;
-
-                const allAttribute =
-                    attributes?.find(
-                        (_att) => _att.id === attributeId
-                    )?.attributeValue ?? [];
-
-                const selectedValue = state.find(
-                    (_state) => _state.id === attributeId
-                );
-
+                const attributeValues = attributes?.find((_att) => _att.id === attributeId)?.attributeValue ?? [];
                 return (
                     <Box key={_itemAttribute.id}>
-                        <TextField
-                            name={`att-${attributeId}`}
-                            value={selectedValue?.value ?? ""}
-                            type="hidden"
-                            sx={{ display: "none" }}
-                        />
-
                         <Autocomplete
                             fullWidth
-                            options={allAttribute}
-                            value={
-                                allAttribute.find(
-                                    (option) =>
-                                        option.value === selectedValue?.value
-                                ) ?? null
-                            }
-                            onChange={(_, value) => {
-                                setState((prev) => {
-                                    if (value === null) {
-                                        return prev.filter(
-                                            (item) => item.id !== attributeId
-                                        );
-                                    }
-
-                                    const exists = prev.some(
-                                        (item) => item.id === attributeId
-                                    );
-
-                                    if (exists) {
-                                        return prev.map((item) =>
-                                            item.id === attributeId
-                                                ? {
-                                                    id: attributeId!,
-                                                    value: value.value,
-                                                }
-                                                : item
-                                        );
-                                    }
-
-                                    return [
-                                        ...prev,
-                                        {
-                                            id: attributeId!,
-                                            value: value.value,
-                                        },
-                                    ];
-                                });
-                            }}
-                            getOptionLabel={(option) =>
-                                `${option.code} - ${option.value}`
-                            }
-                            isOptionEqualToValue={(option, value) =>
-                                option.id === value.id
-                            }
+                            options={attributeValues}
+                            onChange={(e, _att_option) => changeAttributeValue(Number(_itemAttribute.attributeId), Number(_att_option?.id))}
+                            getOptionLabel={(attributeValue) => `${attributeValue.code} - ${attributeValue.value}`}
+                            isOptionEqualToValue={(option, value) => option.id === value.id}
                             renderInput={(params) => (
                                 <TextField
                                     {...params}
@@ -151,7 +113,6 @@ export default function CreateItemVariantButton({
                 type="number"
                 label="ราคา"
                 name="price"
-                defaultValue={0}
                 required
             />
 

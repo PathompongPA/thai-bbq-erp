@@ -1,3 +1,4 @@
+import { Variant_Attribute_Type } from "@/action/attribute.action";
 import EditBillOfMaterialItem from "@/app/(home)/data/products/[id]/variant/[variantId]/edit.BOM.item.button";
 import HeaderSession from "@/components/shared/session/header.session.component";
 import Session from "@/components/shared/session/session.component";
@@ -11,11 +12,8 @@ type prop = {
     buttonEditItemVariant?: React.ReactNode
     buttonAddBillOfMaterial?: React.ReactNode
     buttonEditBillOfMaterial?: React.ReactNode
-    variantAttributes: Prisma.VariantAttributeGetPayload<{
-        include: {
-            attribute: true,
-        }
-    }>[] | []
+    variantAttributes: Variant_Attribute_Type[]
+    | []
     variant: Item_Variant | null
     bill_of_material_items?: (
         Omit<
@@ -64,8 +62,8 @@ export default function ItemVariantDetailPage({ materials, units, type, bill_of_
                 <SubSession >
                     {variantAttributes.map((_attribute, key) => (
                         <Stack direction={"row"} spacing={1} key={key}>
-                            <Typography variant="subtitle2" color="textSecondary" >{_attribute.attribute?.name} :  </Typography>
-                            <Typography variant="subtitle2" color="textPrimary" > {_attribute.value} </Typography>
+                            <Typography variant="subtitle2" color="textSecondary" >{_attribute.attributeValue?.code} :  </Typography>
+                            <Typography variant="subtitle2" color="textPrimary" > {_attribute.attributeValue?.value} </Typography>
                         </Stack>
                     ))}
                 </SubSession>

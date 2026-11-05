@@ -17,7 +17,6 @@ export default async function UnitPage({ searchParams }: prop) {
     const amountResult = await countUnit()
     const title = "หน่วย"
     const subtitle = `ทั้งหมด ${amountResult} รายการ`
-    console.log("unit : ", units);
 
     return (
         <Box sx={{ height: "100%" }}>

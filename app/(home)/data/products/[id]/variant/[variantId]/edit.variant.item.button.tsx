@@ -2,6 +2,7 @@
 "use client";
 
 import { updateItemVariant } from "@/action/item.variant.action";
+import { Variant_Attribute_Type } from "@/action/variant.attribuite.action";
 import ButtonDialogForm from "@/components/shared/button/button.dialog.create.component";
 import { Item_Variant, Prisma } from "@/generated/prisma/client";
 import {
@@ -28,9 +29,7 @@ type Prop = {
     itemName: string | undefined | null;
     itemAttributes: (ItemAttributeWithInclude | null)[];
     attributes: AttributeWithValues[];
-    variantAttribute: Prisma.VariantAttributeGetPayload<{
-        include: { attribute: true };
-    }>[];
+    variantAttribute: Variant_Attribute_Type[] | []
     itemVariant: Item_Variant | null;
 };
 
@@ -62,8 +61,8 @@ export default function EditItemVariant({
             const attributeId = itemAttribute.attributeId;
 
             const currentValue = variantAttribute.find(
-                (variant) => variant.attribute?.id === attributeId
-            )?.value;
+                (variant) => variant.attributeValue?.attributeId === attributeId
+            )?.attributeValue?.value;
 
             const attributeValues =
                 attributes.find(

@@ -4,9 +4,9 @@ import { Autocomplete, Checkbox, FormControlLabel, FormGroup, Grid, Input, Slide
 
 import React, { useState } from "react";
 import type { Item_type, Prisma, Warehouse_type, supplier } from "@/generated/prisma/client";
-import { Attributes_type } from "@/action/attribute.action";
 import ButtonDialogForm from "@/components/shared/button/button.dialog.create.component";
 import { updateProduct } from "@/action/product.variant.action";
+import { Attribute_Type } from "@/action/attribute.action";
 type ItemWithData = Prisma.ItemGetPayload<{
     include: {
         itemType: true,
@@ -20,7 +20,7 @@ type ItemWithData = Prisma.ItemGetPayload<{
 type prop = {
     item: ItemWithData | null,
     itemTypes: Item_type[]
-    attribute: Attributes_type[]
+    attribute: Attribute_Type[]
     warehouse_type: Warehouse_type[]
     suppliers: supplier[]
     name?: string
@@ -39,7 +39,6 @@ export default function EditItemButton({ item, itemTypes, attribute, warehouse_t
     const onChangeSupplier = (newState: number | null) => { setSupplierId(newState) }
 
     const titleBtn = "แก้ไขข้อมูล"
-    console.log(item?.item_attributes);
     return (
         <ButtonDialogForm
             variant="update"

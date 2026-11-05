@@ -70,15 +70,21 @@ CREATE TABLE `Session` (
 CREATE TABLE `Item` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(191) NULL,
+    `name_en` VARCHAR(191) NULL,
+    `code` VARCHAR(191) NULL,
     `day_of_inventory` INTEGER NULL,
+    `isActive` BOOLEAN NOT NULL DEFAULT true,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
     `item_typeId` INTEGER NOT NULL,
     `warehouse_typeId` INTEGER NULL,
     `item_categoryId` INTEGER NULL,
     `supplierId` INTEGER NULL,
+    `unitId` INTEGER NULL,
 
     UNIQUE INDEX `Item_name_key`(`name`),
+    UNIQUE INDEX `Item_name_en_key`(`name_en`),
+    UNIQUE INDEX `Item_code_key`(`code`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -120,6 +126,7 @@ CREATE TABLE `Item_Variant` (
     `sku` VARCHAR(191) NULL,
     `price` INTEGER NOT NULL,
     `minimum_stock` INTEGER NULL,
+    `isActive` BOOLEAN NOT NULL DEFAULT true,
     `itemId` INTEGER NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
@@ -143,12 +150,25 @@ CREATE TABLE `VariantAttribute` (
 CREATE TABLE `Attribute` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(191) NOT NULL,
-    `en_name` VARCHAR(191) NULL,
+    `code` VARCHAR(191) NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
 
     UNIQUE INDEX `Attribute_name_key`(`name`),
-    UNIQUE INDEX `Attribute_en_name_key`(`en_name`),
+    UNIQUE INDEX `Attribute_code_key`(`code`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `AttributeValue` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `value` VARCHAR(191) NOT NULL,
+    `code` VARCHAR(191) NOT NULL,
+    `isActive` BOOLEAN NOT NULL DEFAULT true,
+    `attributeId` INTEGER NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -166,11 +186,14 @@ CREATE TABLE `Bill_of_material` (
 -- CreateTable
 CREATE TABLE `Bill_of_material_items` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
-    `bill_of_materialId` INTEGER NOT NULL,
-    `itemId` INTEGER NOT NULL,
-    `variantId` INTEGER NOT NULL,
+    `quantity` DECIMAL(10, 3) NOT NULL,
+    `note` VARCHAR(191) NULL,
+    `sequence` INTEGER NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
+    `unitId` INTEGER NULL,
+    `bill_of_materialId` INTEGER NOT NULL,
+    `materialId` INTEGER NOT NULL,
 
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -179,10 +202,14 @@ CREATE TABLE `Bill_of_material_items` (
 CREATE TABLE `Unit` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
     `name` VARCHAR(191) NOT NULL,
+    `name_en` VARCHAR(191) NOT NULL,
+    `symbol` VARCHAR(191) NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
 
     UNIQUE INDEX `Unit_name_key`(`name`),
+    UNIQUE INDEX `Unit_name_en_key`(`name_en`),
+    UNIQUE INDEX `Unit_symbol_key`(`symbol`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -209,7 +236,12 @@ CREATE TABLE `Warehouse` (
 -- CreateTable
 CREATE TABLE `Warehouse_type` (
     `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `code` VARCHAR(191) NULL,
     `name` VARCHAR(191) NOT NULL,
+    `name_en` VARCHAR(191) NULL,
+    `description` VARCHAR(191) NULL,
+    `minTemperature` INTEGER NULL,
+    `maxTemperature` INTEGER NULL,
     `statusId` INTEGER NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
@@ -224,6 +256,75 @@ CREATE TABLE `Status` (
     `name` VARCHAR(191) NOT NULL,
 
     UNIQUE INDEX `Status_name_key`(`name`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Materials` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Manufacturing_Operation_Status` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(191) NOT NULL,
+    `name_en` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Manufacturing_Schedule_Status` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(191) NOT NULL,
+    `name_en` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Manufacturing` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `code` VARCHAR(191) NULL,
+    `plannedStartAt` DATETIME(3) NULL,
+    `plannedEndAt` DATETIME(3) NULL,
+    `actualStartAt` DATETIME(3) NULL,
+    `actualEndAt` DATETIME(3) NULL,
+    `assigned` INTEGER NULL,
+    `schedule_status_id` INTEGER NULL,
+    `operation_status_id` INTEGER NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `manufacturing_item` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `plannedQuantity` INTEGER NOT NULL,
+    `actualQuantity` INTEGER NULL,
+    `note` VARCHAR(191) NULL,
+    `manufacturingId` INTEGER NULL,
+    `item_VariantId` INTEGER NULL,
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Assignment` (
+    `id` INTEGER NOT NULL AUTO_INCREMENT,
+    `userId` INTEGER NULL,
+    `manufacturingId` INTEGER NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -255,6 +356,9 @@ ALTER TABLE `Item` ADD CONSTRAINT `Item_item_categoryId_fkey` FOREIGN KEY (`item
 ALTER TABLE `Item` ADD CONSTRAINT `Item_supplierId_fkey` FOREIGN KEY (`supplierId`) REFERENCES `supplier`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `Item` ADD CONSTRAINT `Item_unitId_fkey` FOREIGN KEY (`unitId`) REFERENCES `Unit`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `Item_attribute` ADD CONSTRAINT `Item_attribute_itemId_fkey` FOREIGN KEY (`itemId`) REFERENCES `Item`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -270,16 +374,43 @@ ALTER TABLE `VariantAttribute` ADD CONSTRAINT `VariantAttribute_variantId_fkey` 
 ALTER TABLE `VariantAttribute` ADD CONSTRAINT `VariantAttribute_attributeId_fkey` FOREIGN KEY (`attributeId`) REFERENCES `Attribute`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `AttributeValue` ADD CONSTRAINT `AttributeValue_attributeId_fkey` FOREIGN KEY (`attributeId`) REFERENCES `Attribute`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `Bill_of_material` ADD CONSTRAINT `Bill_of_material_variantId_fkey` FOREIGN KEY (`variantId`) REFERENCES `Item_Variant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Bill_of_material_items` ADD CONSTRAINT `Bill_of_material_items_unitId_fkey` FOREIGN KEY (`unitId`) REFERENCES `Unit`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Bill_of_material_items` ADD CONSTRAINT `Bill_of_material_items_bill_of_materialId_fkey` FOREIGN KEY (`bill_of_materialId`) REFERENCES `Bill_of_material`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `Bill_of_material_items` ADD CONSTRAINT `Bill_of_material_items_variantId_fkey` FOREIGN KEY (`variantId`) REFERENCES `Item_Variant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `Bill_of_material_items` ADD CONSTRAINT `Bill_of_material_items_materialId_fkey` FOREIGN KEY (`materialId`) REFERENCES `Item_Variant`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Warehouse` ADD CONSTRAINT `Warehouse_warehouse_typeId_fkey` FOREIGN KEY (`warehouse_typeId`) REFERENCES `Warehouse_type`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `Warehouse_type` ADD CONSTRAINT `Warehouse_type_statusId_fkey` FOREIGN KEY (`statusId`) REFERENCES `Status`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Manufacturing` ADD CONSTRAINT `Manufacturing_assigned_fkey` FOREIGN KEY (`assigned`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Manufacturing` ADD CONSTRAINT `Manufacturing_schedule_status_id_fkey` FOREIGN KEY (`schedule_status_id`) REFERENCES `Manufacturing_Schedule_Status`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Manufacturing` ADD CONSTRAINT `Manufacturing_operation_status_id_fkey` FOREIGN KEY (`operation_status_id`) REFERENCES `Manufacturing_Operation_Status`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `manufacturing_item` ADD CONSTRAINT `manufacturing_item_manufacturingId_fkey` FOREIGN KEY (`manufacturingId`) REFERENCES `Manufacturing`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `manufacturing_item` ADD CONSTRAINT `manufacturing_item_item_VariantId_fkey` FOREIGN KEY (`item_VariantId`) REFERENCES `Item_Variant`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Assignment` ADD CONSTRAINT `Assignment_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `Assignment` ADD CONSTRAINT `Assignment_manufacturingId_fkey` FOREIGN KEY (`manufacturingId`) REFERENCES `Manufacturing`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;

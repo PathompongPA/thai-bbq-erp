@@ -1,15 +1,9 @@
 "use client"
-import type { Prisma } from "@/generated/prisma/client"
+import { Attribute_Type } from "@/action/attribute.action"
 import { Grid, ListItemButton, Stack, Typography } from "@mui/material"
 import Link from "next/link"
 type prop = {
-    attributes: Prisma.AttributeGetPayload<{
-        include: {
-            item_attribute: true,
-            variantAttribute: true,
-            attributeValue: true
-        }
-    }>[] | null
+    attributes: Attribute_Type[]
 }
 export default function Attributes({ attributes }: prop) {
     return (

@@ -17,7 +17,7 @@ type prop = {
 export default function ButtonDialogForm({ title = "เพิ่มรายการ", variant = "create", onSubmit, children }: prop) {
     const { isOpen, on } = useDialog()
     return (
-        <Box sx={{ width: "100%" }} >
+        <Box  >
             <Tooltip title="สร้างรายการ">
                 <Button
                     fullWidth
@@ -34,11 +34,13 @@ export default function ButtonDialogForm({ title = "เพิ่มรายก�
             </Tooltip>
 
             <DialogForm
+                key={isOpen ? "open" : "close"}
                 title={title}
                 onSubmit={onSubmit}
                 onToggle={on.toggle}
                 onClose={on.close}
                 isOpen={isOpen}
+
             >
                 {children}
             </DialogForm>

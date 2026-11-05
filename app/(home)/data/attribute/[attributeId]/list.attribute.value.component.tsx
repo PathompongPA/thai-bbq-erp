@@ -13,7 +13,7 @@ type prop = {
 }
 export default function AttributeValues({ attributeValues }: prop) {
     return (
-        <Grid container columns={{ xs: 2, md: 5 }} sx={{ width: "100%" }}>
+        <Grid container columns={{ xs: 2, md: 5 }} spacing={1} sx={{ width: "100%" }}>
             {attributeValues?.length === 0 ?
                 <EmptyResult /> :
                 attributeValues?.map((_attributeValue, key) => {
