@@ -1,7 +1,7 @@
 "use server";
 
 import { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 import { Action_State_interface } from ".";
 import { revalidatePath } from "next/cache";
 

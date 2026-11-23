@@ -1,8 +1,9 @@
 "use client"
 import Navbar from "@/components/navbar.component"
+import AutoBreadcrumbs from "@/components/shared/breadcrumbs/breadcrumbs.component"
 import SideMenu from "@/components/side.menu.component"
 import useSideBar from "@/hooks/side.bar.hook"
-import { Box, Stack } from "@mui/material"
+import { Stack } from "@mui/material"
 import React from "react"
 
 export type Layout_prop = {
@@ -32,15 +33,18 @@ export default function HomeShell({ children }: Layout_prop) {
                     onToggle={on.toggle}
                     onClose={on.close}
                 />
-                <Box
+                <Stack
+                    spacing={2}
                     sx={{
                         width: "100%",
                         color: "textPrimary",
-                        paddingTop: 8
+                        padding: 2,
+                        paddingTop: 10,
                     }}
                 >
+                    <AutoBreadcrumbs />
                     {children}
-                </Box>
+                </Stack>
             </Stack>
         </Stack>
     )

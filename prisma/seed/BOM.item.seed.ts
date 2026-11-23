@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { ExtendedTransactionClient } from "../prisma";
 
 const BomItem: Prisma.Bill_of_material_itemsCreateManyInput[] = [
   {
@@ -8,6 +9,6 @@ const BomItem: Prisma.Bill_of_material_itemsCreateManyInput[] = [
     unitId: 1,
   },
 ];
-export const seedBOMItem = async (tx: Prisma.TransactionClient) => {
+export const seedBOMItem = async (tx: ExtendedTransactionClient) => {
   await tx.bill_of_material_items.createMany({ data: BomItem });
 };

@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 import { Action_State_interface } from ".";
 
 export async function getAttributeValues(attributeId: number) {

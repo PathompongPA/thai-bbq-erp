@@ -1,6 +1,6 @@
 "use server";
 import { Action_State_interface } from "./index";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { cookies } from "next/headers";

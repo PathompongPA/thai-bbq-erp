@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { ExtendedTransactionClient } from "../prisma";
 
 export const units: Prisma.UnitCreateManyInput[] = [
   // Weight / Mass (น้ำหนัก)
@@ -99,7 +100,7 @@ export const units: Prisma.UnitCreateManyInput[] = [
   { name: "บรรยากาศ", name_en: "standard atmosphere", symbol: "atm" },
 ];
 
-export const createSeedUnit = async (tx: Prisma.TransactionClient) => {
+export const createSeedUnit = async (tx: ExtendedTransactionClient) => {
   await tx.unit.createMany({
     data: units,
   });

@@ -1,5 +1,5 @@
 "use server";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 import { Action_Form, Action_State_interface } from ".";
 
 export async function countUnit() {

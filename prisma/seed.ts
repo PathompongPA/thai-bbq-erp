@@ -1,5 +1,3 @@
-import { PrismaClient } from "@/generated/prisma/client";
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { createSeedUnit as seedUnit } from "./seed/unit.seed";
 import { createManufacturingOperationStatus as seedOperationStatusManufacturing } from "./seed/operation.status.seed";
 import { createSeedUser as seedUser } from "./seed/user.seed";
@@ -13,9 +11,9 @@ import { seedItemVariants } from "./seed/item.variant.seed";
 import { seedBillOfMaterial } from "./seed/BOM.seed.";
 import { seedBOMItem } from "./seed/BOM.item.seed";
 import { seedMaterial } from "./seed/material.seed";
-
-const adapter = new PrismaMariaDb(process.env.DATABASE_URL!);
-const prisma = new PrismaClient({ adapter });
+import { seedPurchasing } from "./seed/purchasing.seed";
+import { seedReceiveStatus } from "./seed/receive.status.seed";
+import { prisma } from "./prisma";
 
 // async function createPermission(tx: Prisma.TransactionClient) {
 //   const resources = ["attribute", "item", "variant"];
@@ -57,6 +55,8 @@ async function main() {
       await seedBillOfMaterial(tx);
       await seedMaterial(tx);
       await seedBOMItem(tx);
+      await seedReceiveStatus(tx);
+      await seedPurchasing(tx);
     })
     .catch((err) => {
       console.log("err ::: ", err);

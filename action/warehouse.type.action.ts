@@ -4,7 +4,7 @@ import {
   action_init_state,
   Action_State_interface,
 } from "@/action";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 
 // export async function getWarehouseTypes(search?: string) {
 //   const [items, total] = await prisma.$transaction([

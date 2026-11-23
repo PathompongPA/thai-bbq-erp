@@ -1,5 +1,5 @@
 "use server";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 
 export async function getItemTypes() {
   const data = await prisma.item_type.findMany();

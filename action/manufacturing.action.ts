@@ -1,6 +1,6 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 import { Action_Form } from ".";
 import { ProductVariant } from "./product.variant.action";
 import dayjs from "dayjs";

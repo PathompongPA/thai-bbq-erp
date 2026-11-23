@@ -1,7 +1,7 @@
 "use server";
 
 import { Action_State_interface } from "@/action";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 
 export async function getSuppliers(search: string = "") {
   return await prisma.supplier.findMany({

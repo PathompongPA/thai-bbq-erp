@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth"
+import { requireUser } from "@/action/auth"
 import { Box, Stack } from "@mui/material"
 import HomeShell from "./shell"
 

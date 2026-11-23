@@ -1,6 +1,6 @@
 "use server";
 import { Action_State_interface } from "@/action";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 
 export async function countProduct() {

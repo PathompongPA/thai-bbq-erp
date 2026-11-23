@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { ExtendedTransactionClient } from "../prisma";
 
 export const roles: Prisma.RoleCreateManyInput[] = [
   { id: 1, name: "admin" },
@@ -20,6 +21,6 @@ export const roles: Prisma.RoleCreateManyInput[] = [
   { id: 17, name: "viewer" },
 ];
 
-export const createSeedRole = async (tx: Prisma.TransactionClient) => {
-  tx.role.createMany({ data: roles });
+export const createSeedRole = async (tx: ExtendedTransactionClient) => {
+  await tx.role.createMany({ data: roles });
 };

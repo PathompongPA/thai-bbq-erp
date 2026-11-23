@@ -1,4 +1,5 @@
 import { Prisma } from "@/generated/prisma/client";
+import { ExtendedTransactionClient } from "../prisma";
 
 export const itemTypes: Prisma.Item_typeCreateManyInput[] = [
   {
@@ -38,5 +39,5 @@ export const itemTypes: Prisma.Item_typeCreateManyInput[] = [
   },
 ];
 
-export const seedItemTypes = async (tx: Prisma.TransactionClient) =>
+export const seedItemTypes = async (tx: ExtendedTransactionClient) =>
   await tx.item_type.createMany({ data: itemTypes });

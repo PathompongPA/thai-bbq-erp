@@ -3,7 +3,7 @@
 import { Action_State_interface } from "@/action";
 import { Attribute_Value_State_Type } from "@/app/(home)/data/materials/[materialId]/create.item.variant.button";
 import { Prisma } from "@/generated/prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 
 export async function toggleActiveVariant(
   state: Action_State_interface,

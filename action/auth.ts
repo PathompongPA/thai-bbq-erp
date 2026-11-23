@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { prisma } from "./prisma";
+import { prisma } from "../prisma/prisma";
 
 export async function getCurrentUser() {
   const token = (await cookies()).get("token")?.value;

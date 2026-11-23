@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 
 export async function countBillOfMaterial() {
   return await prisma.bill_of_material.count();

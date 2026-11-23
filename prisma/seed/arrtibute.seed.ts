@@ -1,6 +1,7 @@
+import { ExtendedTransactionClient } from "../prisma";
 import { Prisma } from "./../../generated/prisma/client/index.d";
 
-export const seedAttributes = async (tx: Prisma.TransactionClient) => {
+export const seedAttributes = async (tx: ExtendedTransactionClient) => {
   const attributes: Prisma.AttributeCreateManyInput[] = [
     {
       id: 1,

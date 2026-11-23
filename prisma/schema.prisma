@@ -23,6 +23,9 @@ model User {
 
   assignment    Assignment[]
   manufacturing Manufacturing[]
+
+  purchasingCreated  Purchasing[] @relation("PurchasingCreateBy")
+  purchasingApproved Purchasing[] @relation("PurchasingApproveBy")
 }
 
 model Role {
@@ -154,6 +157,7 @@ model Item_Variant {
   bill_of_material  Bill_of_material?
   bill_of_item      Bill_of_material_items[]
   manufacturingItem manufacturing_item[]
+  purchasing_item   Purchasing_Item[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -243,8 +247,9 @@ model Unit {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  BOM  Bill_of_material_items[]
-  item Item[]
+  BOM             Bill_of_material_items[]
+  item            Item[]
+  purchasing_item Purchasing_Item[]
 }
 
 model supplier {
@@ -366,4 +371,66 @@ model Assignment {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model Purchasing {
+  id Int @id @default(autoincrement())
+
+  code String?
+
+  userCreate User? @relation("PurchasingCreateBy", fields: [createBy], references: [id])
+  createBy   Int?
+
+  userApprove User? @relation("PurchasingApproveBy", fields: [approveBy], references: [id])
+  approveBy   Int?
+
+  receiveStatus    Receive_Status? @relation(fields: [receive_StatusId], references: [id])
+  receive_StatusId Int?
+
+  approveAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  purchasing_Item Purchasing_Item[]
+}
+
+model Purchasing_Item {
+  id Int @id @default(autoincrement())
+
+  plantQuantity   Int
+  receiveQuantity Int
+
+  itemVariant    Item_Variant? @relation(fields: [item_VariantId], references: [id])
+  item_VariantId Int?
+
+  purchasing   Purchasing? @relation(fields: [purchasingId], references: [id])
+  purchasingId Int?
+
+  unit   Unit? @relation(fields: [unitId], references: [id])
+  unitId Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchasing_receiving Purchasing_Receiving[]
+}
+
+model Purchasing_Receiving {
+  id Int @id @default(autoincrement())
+
+  quantity Int
+
+  purchasingItem    Purchasing_Item? @relation(fields: [purchasing_ItemId], references: [id])
+  purchasing_ItemId Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Receive_Status {
+  id      Int    @id @default(autoincrement())
+  name    String
+  name_en String
+
+  purchasing Purchasing[]
 }

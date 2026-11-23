@@ -1,4 +1,4 @@
-import { Prisma } from "@/generated/prisma/client";
+import { ExtendedTransactionClient } from "../prisma";
 
 const operation_status = [
   {
@@ -29,7 +29,7 @@ const operation_status = [
 ];
 
 export const createManufacturingOperationStatus = async (
-  tx: Prisma.TransactionClient,
+  tx: ExtendedTransactionClient,
 ) => {
   await tx.manufacturing_Operation_Status.createMany({
     data: operation_status,

@@ -1,5 +1,6 @@
 import { Prisma } from "@/generated/prisma/client";
 import bcrypt from "bcryptjs";
+import { ExtendedTransactionClient } from "../prisma";
 
 export const userSeed: Prisma.UserCreateManyInput[] = [
   {
@@ -10,7 +11,7 @@ export const userSeed: Prisma.UserCreateManyInput[] = [
   },
 ];
 
-export const createSeedUser = async (tx: Prisma.TransactionClient) => {
+export const createSeedUser = async (tx: ExtendedTransactionClient) => {
   await tx.user.createMany({
     data: userSeed,
   });

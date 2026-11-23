@@ -3,7 +3,7 @@ import { Grid, Stack, } from "@mui/material";
 import ButtonToggleSearchParam from "@/components/shared/button/toggle/button.toggle.component";
 import CreateManufacturingButton from "./create.manufacturing";
 import { getManufacturings, Manufacturings_Type } from "@/action/manufacturing.action";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/action/auth";
 import { getProductVariants } from "@/action/product.variant.action";
 import { getUsers } from "@/action/user.action";
 import CardManufacturing from "./card.manufacturing";
