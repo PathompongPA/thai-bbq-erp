@@ -1,7 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { ExtendedTransactionClient } from "../prisma";
 
-const materials: Prisma.ItemCreateManyArgs = {
+const item_materials: Prisma.ItemCreateManyArgs = {
   data: [
     {
       id: 21,
@@ -17,6 +17,20 @@ const materials: Prisma.ItemCreateManyArgs = {
     },
   ],
 };
+
+const item_attributes: Prisma.Item_attributeCreateManyArgs = {
+  data: [
+    {
+      itemId: 21,
+      attributeId: 2,
+    },
+    {
+      itemId: 21,
+      attributeId: 3,
+    },
+  ],
+};
+
 const material_variants: Prisma.Item_VariantCreateManyArgs = {
   data: [
     {
@@ -29,7 +43,23 @@ const material_variants: Prisma.Item_VariantCreateManyArgs = {
     },
   ],
 };
+
+const variant_attributes: Prisma.VariantAttributeCreateManyArgs = {
+  data: [
+    {
+      variantId: 211,
+      attributeValueId: 7,
+    },
+    {
+      variantId: 211,
+      attributeValueId: 8,
+    },
+  ],
+};
+
 export const seedMaterial = async (tx: ExtendedTransactionClient) => {
-  await tx.item.createMany(materials);
+  await tx.item.createMany(item_materials);
+  await tx.item_attribute.createMany(item_attributes);
   await tx.item_Variant.createMany(material_variants);
+  await tx.variantAttribute.createMany(variant_attributes);
 };

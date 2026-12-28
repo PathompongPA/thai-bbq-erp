@@ -3,7 +3,7 @@
 import { Autocomplete, Checkbox, FormControlLabel, FormGroup, Grid, Input, Slider, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography, } from "@mui/material";
 
 import React, { useState } from "react";
-import type { Item_type, Prisma, Warehouse_type, supplier } from "@/generated/prisma/client";
+import type { Item_type, Prisma, Supplier, Warehouse_type } from "@/generated/prisma/client";
 import ButtonDialogForm from "@/components/shared/button/button.dialog.create.component";
 import { updateProduct } from "@/action/product.variant.action";
 import { Attribute_Type } from "@/action/attribute.action";
@@ -22,7 +22,7 @@ type prop = {
     itemTypes: Item_type[]
     attribute: Attribute_Type[]
     warehouse_type: Warehouse_type[]
-    suppliers: supplier[]
+    suppliers: Supplier[]
     name?: string
 }
 

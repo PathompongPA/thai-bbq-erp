@@ -67,6 +67,19 @@ export default function ThemeRegistry({
                     divider: mode === "dark" ? "#383838" : "#F7F7F7",
                 },
                 components: {
+                    MuiListItemButton: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 4,
+                            },
+                        },
+                    },
+                    MuiCheckbox: {
+                        styleOverrides: {
+                            root: {
+                            },
+                        },
+                    },
                     MuiTableCell: {
                         styleOverrides: {
                             root: {
@@ -135,11 +148,6 @@ export default function ThemeRegistry({
                             root: {
 
                             }
-                        }
-                    },
-                    MuiListItemButton: {
-                        styleOverrides: {
-                            root: {}
                         }
                     },
                     MuiButton: {

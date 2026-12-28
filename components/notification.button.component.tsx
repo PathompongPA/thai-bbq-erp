@@ -85,7 +85,7 @@ export default function NotificationButton({
                     horizontal: "center",
                 }}
                 slotProps={{
-                    Box: {
+                    paper: {
                         sx: {
                             width: {
                                 xs: "100%",

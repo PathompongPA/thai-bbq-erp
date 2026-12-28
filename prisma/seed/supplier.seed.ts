@@ -1,7 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
 import { ExtendedTransactionClient } from "../prisma";
 
-export const suppliers: Prisma.supplierCreateManyInput[] = [
+export const suppliers: Prisma.SupplierCreateManyInput[] = [
   {
     id: 1,
     name: "Makro",

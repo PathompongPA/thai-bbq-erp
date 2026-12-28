@@ -1,9 +1,9 @@
-import { supplier } from "@/generated/prisma/client";
+import type { Supplier } from "@/generated/prisma/client";
 import { IconButton, List, ListItemButton, ListItemText, Tooltip } from "@mui/material";
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditDocumentIcon from '@mui/icons-material/EditDocument';
 type prop = {
-    suppliers: supplier[]
+    suppliers: Supplier[]
 }
 
 export default function ListSupplier({ suppliers }: prop) {

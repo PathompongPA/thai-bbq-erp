@@ -2,10 +2,10 @@
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/prisma/prisma";
 
-const variant_attribute_include: Prisma.VariantAttributeInclude = {
+const variant_attribute_include = {
   variant: true,
   attributeValue: true,
-};
+} satisfies Prisma.VariantAttributeInclude;
 
 export type Variant_Attribute_Type = Prisma.VariantAttributeGetPayload<{
   include: typeof variant_attribute_include;

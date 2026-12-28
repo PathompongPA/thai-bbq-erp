@@ -24,8 +24,8 @@ model User {
   assignment    Assignment[]
   manufacturing Manufacturing[]
 
-  purchasingCreated  Purchasing[] @relation("PurchasingCreateBy")
-  purchasingApproved Purchasing[] @relation("PurchasingApproveBy")
+  purchasingCreated Purchases_Request[] @relation("PurchasingCreateBy")
+  purchasesRequests Purchases_Request[] @relation("PurchasingApproveBy")
 }
 
 model Role {
@@ -108,7 +108,7 @@ model Item {
   itemCategory    Item_category? @relation(fields: [item_categoryId], references: [id])
   item_categoryId Int?
 
-  supplier   supplier? @relation(fields: [supplierId], references: [id])
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
   supplierId Int?
 
   unit   Unit? @relation(fields: [unitId], references: [id])
@@ -117,7 +117,7 @@ model Item {
 
 model Item_category {
   id   Int    @id @default(autoincrement())
-  name String @unique
+  name String
   item Item[]
 }
 
@@ -157,7 +157,9 @@ model Item_Variant {
   bill_of_material  Bill_of_material?
   bill_of_item      Bill_of_material_items[]
   manufacturingItem manufacturing_item[]
-  purchasing_item   Purchasing_Item[]
+
+  purchasing_item        Purchasing_Order_Item[]
+  purchases_request_item Purchases_Request_Item[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -181,6 +183,7 @@ model Attribute {
 
   name String  @unique
   code String? @unique
+  order Int?   @default(999)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -249,14 +252,15 @@ model Unit {
 
   BOM             Bill_of_material_items[]
   item            Item[]
-  purchasing_item Purchasing_Item[]
+  purchasing_item Purchasing_Order_Item[]
 }
 
-model supplier {
+model Supplier {
   id   Int    @id @default(autoincrement())
   name String @unique
 
-  item Item[]
+  item       Item[]
+  purchasing Purchasing_Order[]
 }
 
 model Warehouse {
@@ -373,10 +377,14 @@ model Assignment {
   updatedAt DateTime @updatedAt
 }
 
-model Purchasing {
+model Purchases_Request {
   id Int @id @default(autoincrement())
 
-  code String?
+  code         String?
+  net_price    Float?    @default(0)
+  net_product  Float?    @default(0)
+  net_quantity Float?    @default(0)
+  plantDate    DateTime? @default(now())
 
   userCreate User? @relation("PurchasingCreateBy", fields: [createBy], references: [id])
   createBy   Int?
@@ -384,27 +392,92 @@ model Purchasing {
   userApprove User? @relation("PurchasingApproveBy", fields: [approveBy], references: [id])
   approveBy   Int?
 
-  receiveStatus    Receive_Status? @relation(fields: [receive_StatusId], references: [id])
-  receive_StatusId Int?
+  approveStatus    Approve_Status? @relation(fields: [approve_StatusId], references: [id])
+  approve_StatusId Int?            @default(1)
+
+  purchaseRequestPurpose     Purchase_Request_Purpose? @relation(fields: [purchase_Request_PurposeId], references: [id])
+  purchase_Request_PurposeId Int?                      @default(1)
 
   approveAt DateTime?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
-  purchasing_Item Purchasing_Item[]
+  item             Purchases_Request_Item[]
+  purchasingOrders Purchasing_Order[]
 }
 
-model Purchasing_Item {
+model Purchase_Request_Purpose {
   id Int @id @default(autoincrement())
 
-  plantQuantity   Int
-  receiveQuantity Int
+  title       String
+  description String?
+
+  purchasesRequest Purchases_Request[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Purchases_Request_Item {
+  id Int @id @default(autoincrement())
+
+  quantity  Int
+  price     Float? @default(0)
+  net_price Float? @default(0)
+
+  purchasesRequest    Purchases_Request? @relation(fields: [purchases_RequestId], references: [id])
+  purchases_RequestId Int?
 
   itemVariant    Item_Variant? @relation(fields: [item_VariantId], references: [id])
   item_VariantId Int?
 
-  purchasing   Purchasing? @relation(fields: [purchasingId], references: [id])
+  purchasingOrderItem Purchasing_Order_Item?
+}
+
+model Purchasing_Order {
+  id Int @id @default(autoincrement())
+
+  code                String?
+  complete            Boolean @default(false)
+  net_item            Int?    @default(0)
+  net_quantity        Int?    @default(0)
+  net_price           Float?  @default(0)
+  net_receive_percent Int?    @default(0)
+
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+  supplierId Int?
+
+  purchasesRequest   Purchases_Request? @relation(fields: [purchasesRequestId], references: [id])
+  purchasesRequestId Int?
+
+  receiveStatus    Receive_Status? @relation(fields: [receive_StatusId], references: [id])
+  receive_StatusId Int?
+
+  completeAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  purchasing_Item Purchasing_Order_Item[]
+
+  @@unique([purchasesRequestId, supplierId])
+}
+
+model Purchasing_Order_Item {
+  id Int @id @default(autoincrement())
+
+  plantQuantity   Int
+  receiveQuantity Int?  @default(0)
+  receivePercent  Int?  @default(0)
+  price           Float @default(0)
+
+  itemVariant    Item_Variant? @relation(fields: [item_VariantId], references: [id])
+  item_VariantId Int?
+
+  purchasing   Purchasing_Order? @relation(fields: [purchasingId], references: [id])
   purchasingId Int?
+
+  purchasesRequestItem   Purchases_Request_Item? @relation(fields: [purchasesRequestItemId], references: [id])
+  purchasesRequestItemId Int?                    @unique
 
   unit   Unit? @relation(fields: [unitId], references: [id])
   unitId Int?
@@ -412,15 +485,15 @@ model Purchasing_Item {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  purchasing_receiving Purchasing_Receiving[]
+  purchasing_receiving Purchasing_Item_Receiving[]
 }
 
-model Purchasing_Receiving {
+model Purchasing_Item_Receiving {
   id Int @id @default(autoincrement())
 
   quantity Int
 
-  purchasingItem    Purchasing_Item? @relation(fields: [purchasing_ItemId], references: [id])
+  purchasingItem    Purchasing_Order_Item? @relation(fields: [purchasing_ItemId], references: [id])
   purchasing_ItemId Int?
 
   createdAt DateTime @default(now())
@@ -432,5 +505,28 @@ model Receive_Status {
   name    String
   name_en String
 
-  purchasing Purchasing[]
+  purchasing Purchasing_Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Purchases_Type {
+  id      Int    @id @default(autoincrement())
+  name    String
+  name_en String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Approve_Status {
+  id      Int     @id @default(autoincrement())
+  name    String?
+  name_en String?
+
+  purchasesRequests Purchases_Request[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

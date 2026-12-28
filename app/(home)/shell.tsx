@@ -39,7 +39,7 @@ export default function HomeShell({ children }: Layout_prop) {
                         width: "100%",
                         color: "textPrimary",
                         padding: 2,
-                        paddingTop: 10,
+                        paddingTop: 12,
                     }}
                 >
                     <AutoBreadcrumbs />

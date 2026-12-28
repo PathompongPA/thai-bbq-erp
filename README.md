@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Thai BBQ ERP
 
-## Getting Started
+เว็บแอป ERP สำหรับจัดการข้อมูลสินค้า วัตถุดิบ การผลิต และการจัดซื้อของธุรกิจร้านอาหาร พัฒนาด้วย Next.js, React, TypeScript, Prisma และ MySQL
 
-First, run the development server:
+## เริ่มต้นใช้งาน
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. ติดตั้ง dependencies ด้วย `npm install`
+2. รัน `npm run setup` เพื่อสร้าง `.env` ตามคำถามใน terminal
+3. เปิด MySQL ให้พร้อมใช้งาน และตั้งค่า `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` และ `DB_ROOT_PASSWORD` ใน `.env` ให้ตรงกับสภาพแวดล้อม
+4. รัน `npm run dev` แล้วเปิด [http://localhost:3000](http://localhost:3000)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+โปรเจคมี `npm run docker` สำหรับสั่ง Docker Desktop และ Docker Compose บนเครื่องที่รองรับ แต่ควรตรวจสอบผลของคำสั่งใน `package.json` ก่อนใช้กับฐานข้อมูลที่มีข้อมูลอยู่
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> **ระวังฐานข้อมูล:** `npm run prisma` เรียก `prisma migrate reset --force` ซึ่งล้างข้อมูลฐานข้อมูลก่อน migrate และ seed ห้ามใช้กับฐานข้อมูลที่ต้องการเก็บข้อมูล
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+หากแก้ `prisma/schema.prisma` ให้รัน `npx prisma generate` แล้วหยุดและเปิด development server ใหม่ด้วย `npm run dev` เพื่อให้ server โหลด Prisma Client รุ่นล่าสุด คำสั่ง generate ไม่ reset ฐานข้อมูล และไม่ได้ apply migration
 
-## Learn More
+## เอกสาร
 
-To learn more about Next.js, take a look at the following resources:
+- [ภาพรวมและสถานะโปรเจค](docs/PROJECT_STATUS.md) — โมดูลที่มีอยู่ ขอบเขตงานที่ยังไม่เสร็จ และข้อควรระวังจากสถานะ repository ปัจจุบัน
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## คำสั่งที่มี
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| คำสั่ง | หน้าที่ |
+| --- | --- |
+| `npm run dev` | เปิด Next.js development server |
+| `npm run build` | สร้าง production build |
+| `npm run start` | เปิด production server หลัง build |
+| `npm run lint` | รัน ESLint |
+| `npm run setup` | สร้างไฟล์ `.env` แบบโต้ตอบ |
+| `npm run docker` | สั่ง Docker Desktop และสร้าง/เปิดบริการ Docker Compose |
+| `npm run prisma` | รีเซ็ตฐานข้อมูล, migrate, seed และ generate Prisma client (**ล้างข้อมูล**) |
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+รายละเอียดเพิ่มเติมและสถานะการทำงานที่สำรวจได้อยู่ใน [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md)

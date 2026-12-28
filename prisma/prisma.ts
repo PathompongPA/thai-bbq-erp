@@ -1,14 +1,16 @@
 import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
-import { purchasing_extension } from "./extensions/purchasing.extension";
+import { purchasing_order_extension } from "./extensions/purchasing.order.extension";
+import { purchasing_order_item_extension } from "./extensions/purchasing.order.item.extension";
+import { purchasing_receiving } from "./extensions/purchasing.receive.extension";
+import { purchases_request_extension } from "./extensions/purchases.request.extension";
+import { purchases_request_item_extension } from "./extensions/purchases.request.item.extension";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: ReturnType<typeof createPrismaClient> | undefined;
 };
 
 const createPrismaClient = () => {
-  console.log("Prissss maaaaa Clint");
-
   const adapter = new PrismaMariaDb({
     host: "localhost",
     port: Number(process.env.DB_PORT),
@@ -18,7 +20,12 @@ const createPrismaClient = () => {
     connectionLimit: 5,
   });
 
-  return new PrismaClient({ adapter }).$extends(purchasing_extension);
+  return new PrismaClient({ adapter })
+    .$extends(purchasing_order_extension)
+    .$extends(purchasing_order_item_extension)
+    .$extends(purchasing_receiving)
+    .$extends(purchases_request_extension)
+    .$extends(purchases_request_item_extension);
 };
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();

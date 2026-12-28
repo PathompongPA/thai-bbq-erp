@@ -2,16 +2,18 @@
 
 import { Manufacturing_Status_value } from "@/app/(home)/manufacturing/page";
 import { Box, Button } from "@mui/material"
+import type { SvgIconComponent } from "@mui/icons-material"
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 type ButtonToggleStatusType = {
     title: string
-    value: Manufacturing_Status_value
-    searchName?: "status"
+    value: Manufacturing_Status_value | string
+    searchName?: "status" | "type" | "filter" | "category" | "priority" | "query" | "order" | "search" | "page" | "id" | "tab" | "material"
     searchValue?: string
+    icon?: SvgIconComponent
 }
 
-export default function ButtonToggleSearchParam({ searchName = "status", searchValue, title, value }: ButtonToggleStatusType) {
+export default function ButtonToggleSearchParam({ searchName = "status", searchValue, title, value, icon: Icon }: ButtonToggleStatusType) {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -23,9 +25,7 @@ export default function ButtonToggleSearchParam({ searchName = "status", searchV
 
     const handleToggle = () => {
         const params = new URLSearchParams(searchParams.toString());
-        if (selected) {
-            params.delete(searchName);
-        } else {
+        if (!selected) {
             params.set(searchName, value ?? "padding");
         }
         const query = params.toString();
@@ -37,7 +37,7 @@ export default function ButtonToggleSearchParam({ searchName = "status", searchV
     return (
         <Box sx={{ width: "fit-content" }}>
             <Button
-                variant="outlined"
+                variant="contained"
                 color={isActive ? "primary" : "inherit"}
                 sx={{
                     opacity: isActive ? 1 : .3,
@@ -45,6 +45,7 @@ export default function ButtonToggleSearchParam({ searchName = "status", searchV
                 }}
                 onClick={handleToggle}
             >
+                {Icon && <Icon sx={{ mr: 1 }} fontSize="small" />}
                 {title}
             </Button>
         </Box>

@@ -5,7 +5,7 @@ import ClearSearchButton from "./clear.search.button.component"
 import React from "react"
 type prop = {
     ButtonCreate: React.ReactNode
-    Search: string
+    Search?: string
 }
 
 export default function NotFoundResult({ ButtonCreate, Search }: prop) {

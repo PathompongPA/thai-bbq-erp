@@ -272,10 +272,22 @@ export async function updateItemVariant(
       });
 
       // บันทึก Attribute ชุดใหม่
+      const attributeValueIds = await Promise.all(
+        attributes.map(async ({ attributeId, value }) => {
+          const attributeValue = await tx.attributeValue.create({
+            data: {
+              value,
+              code: `${attributeId}-${value}`,
+              attributeId,
+            },
+          });
+          return attributeValue.id;
+        }),
+      );
+
       await tx.variantAttribute.createMany({
-        data: attributes.map(({ attributeId, value }) => ({
-          attributeId,
-          value,
+        data: attributeValueIds.map((attributeValueId) => ({
+          attributeValueId,
           variantId: variant.id,
         })),
       });

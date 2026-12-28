@@ -17,6 +17,7 @@ import {
     FormControl,
     FormHelperText,
     Stack,
+    Typography,
 } from "@mui/material";
 
 import React, { useActionState, useEffect, useRef } from "react";
@@ -24,6 +25,7 @@ import { useRouter } from "next/navigation";
 
 type Props = {
     title: string;
+    subtitle?: string;
     children?: React.ReactNode;
     isOpen: boolean;
     onSubmit: (
@@ -40,6 +42,7 @@ export default function DialogForm({
     isOpen,
     onSubmit,
     onClose,
+    subtitle,
 }: Props) {
     const router = useRouter();
 
@@ -79,11 +82,26 @@ export default function DialogForm({
             maxWidth="md"
             keepMounted={false}
             fullWidth
+            slotProps={{
+                paper: {
+                    sx: {
+                        height: '100%',
+                        maxHeight: '90vh',
+                    },
+                },
+            }}
         >
-            <form action={formAction} className="">
-                <DialogTitle sx={{}} variant="h5">{title}</DialogTitle>
+            <form action={formAction} className=" h-full">
+                <DialogTitle sx={{}} variant="h5">
+                    {title}
+                    {subtitle && (
+                        <Typography variant="body2" color="textSecondary" sx={{ fontSize: "0.875rem", color: "text.secondary" }}>
+                            {subtitle}
+                        </Typography>
+                    )}
+                </DialogTitle>
 
-                <DialogContent sx={{ overflow: "scroll", maxHeight: "65vh" }}>
+                <DialogContent sx={{ overflow: "scroll", maxHeight: "70vh", height: "100%" }}>
                     <Stack spacing={2} >
                         {children}
                     </Stack>

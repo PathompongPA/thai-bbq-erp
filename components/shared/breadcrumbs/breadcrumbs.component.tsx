@@ -36,6 +36,12 @@ export default function AutoBreadcrumbs() {
 
             {segments.map((segment, index) => {
                 const href = "/" + segments.slice(0, index + 1).join("/");
+                const linkHref =
+                    segments[0] === "purchasing" &&
+                    index === 1 &&
+                    (segment === "request" || segment === "order")
+                        ? `/purchasing?type=${segment}`
+                        : href;
                 const isLast = index === segments.length - 1;
                 const label = formatSegment(segment);
 
@@ -47,7 +53,7 @@ export default function AutoBreadcrumbs() {
                     <MuiLink
                         key={href}
                         component={Link}
-                        href={href}
+                        href={linkHref}
                         color="primary"
                         underline="always"
                         variant="caption"

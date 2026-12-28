@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 
-export default function useDialog() {
-    const [open, setOpen] = useState(false)
+export default function useDialog(default_open: boolean = false) {
+    const [open, setOpen] = useState(default_open)
     const on =
     {
         toggle: () => setOpen(!open),

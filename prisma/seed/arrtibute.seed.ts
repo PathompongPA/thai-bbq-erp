@@ -13,6 +13,11 @@ export const seedAttributes = async (tx: ExtendedTransactionClient) => {
       name: "รสชาติ",
       code: "flavor",
     },
+    {
+      id: 3,
+      name: "น้ำหนัก",
+      code: "weight",
+    },
   ];
 
   await tx.attribute.createMany({ data: attributes });
@@ -53,6 +58,18 @@ export const seedAttributes = async (tx: ExtendedTransactionClient) => {
       attributeId: 2,
       value: "หม่าล่า",
       code: "mala",
+    },
+    {
+      id: 7,
+      attributeId: 2,
+      value: "มะเขือเทศ",
+      code: "tomato",
+    },
+    {
+      id: 8,
+      attributeId: 3,
+      value: "1 กิโลกรัม",
+      code: "1KG",
     },
   ];
 

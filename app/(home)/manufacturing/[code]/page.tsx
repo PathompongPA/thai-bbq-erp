@@ -159,7 +159,7 @@ type Label_Type = {
     isLink?: boolean;
 };
 
-const Label = ({
+export const Label = ({
     title = "",
     value = "",
     link = "",

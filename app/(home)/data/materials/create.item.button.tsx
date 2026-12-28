@@ -3,7 +3,7 @@ import { createProduct } from "@/action/item.action";
 import { Autocomplete, Checkbox, FormControlLabel, FormGroup, Grid, Input, Slider, Stack, TextField, Typography, } from "@mui/material";
 
 import React, { useState } from "react";
-import type { Item_type, Unit, Warehouse_type, supplier } from "@/generated/prisma/client";
+import type { Item_type, Supplier, Unit, Warehouse_type } from "@/generated/prisma/client";
 import ButtonDialogForm from "../../../../components/shared/button/button.dialog.create.component";
 import { Attribute_Type } from "@/action/attribute.action";
 
@@ -11,7 +11,7 @@ type prop = {
     itemTypes: Item_type[]
     attribute: Attribute_Type[]
     warehouse_type: Warehouse_type[]
-    suppliers: supplier[]
+    suppliers: Supplier[]
     units: Unit[]
     name?: string
     titleBtn?: string
@@ -30,7 +30,7 @@ export default function CreateItemButton({ titleBtn = "เพิ่มราย�
     const onChangeSupplier = (newState: number | undefined) => { setSupplierId(newState) }
     const onChangeUnit = (newState: number | undefined) => { setUnit(newState) }
 
-    const itemType = itemTypes.filter((type) => type.code === "RAW")[0]
+    const itemType = itemTypes.find((itemType) => itemType.code === type)
     return (
 
         <ButtonDialogForm

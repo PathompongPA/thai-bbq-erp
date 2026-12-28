@@ -2,7 +2,7 @@ import { Box, Link, Stack, Typography } from "@mui/material";
 import Session from "@/components/shared/session/session.component";
 import SubSession from "@/components/shared/session/sub.session.component";
 import HeaderSession from "@/components/shared/session/header.session.component";
-import { Item_type, Prisma, supplier, Unit, Warehouse_type } from "@/generated/prisma/client";
+import type { Item_type, Prisma, Supplier, Unit, Warehouse_type } from "@/generated/prisma/client";
 import EditItemButton from "./edit.item.button";
 import AttributesItem, { ItemAttributeWithInclude } from "./list.attribute";
 import CreateItemVariantButton from "./create.item.variant.button";
@@ -25,7 +25,7 @@ type prop = {
     item_attribute: ItemAttributeWithInclude[]
     warehouse_types: Warehouse_type[] | []
     item_type: Item_type[] | []
-    suppliers: supplier[] | []
+    suppliers: Supplier[] | []
     units: Unit[]
 
     type: "product" | "material"

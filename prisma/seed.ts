@@ -14,6 +14,8 @@ import { seedMaterial } from "./seed/material.seed";
 import { seedPurchasing } from "./seed/purchasing.seed";
 import { seedReceiveStatus } from "./seed/receive.status.seed";
 import { prisma } from "./prisma";
+import { seedApproveStatus } from "./seed/approve.status.seed";
+import { seedPurchaseRequestPurposes } from "./seed/purchases.request.purpose";
 
 // async function createPermission(tx: Prisma.TransactionClient) {
 //   const resources = ["attribute", "item", "variant"];
@@ -56,11 +58,13 @@ async function main() {
       await seedMaterial(tx);
       await seedBOMItem(tx);
       await seedReceiveStatus(tx);
-      await seedPurchasing(tx);
     })
     .catch((err) => {
       console.log("err ::: ", err);
     });
+  await seedPurchaseRequestPurposes();
+  await seedApproveStatus();
+  await seedPurchasing();
 }
 
 main()

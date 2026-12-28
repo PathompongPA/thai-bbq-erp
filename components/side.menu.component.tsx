@@ -6,6 +6,7 @@ import {
     List,
     ListItemButton,
     ListItemIcon,
+    Stack,
     Tooltip,
     Typography,
     useMediaQuery,
@@ -16,8 +17,8 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import WarehouseIcon from "@mui/icons-material/Warehouse";
 import FactoryIcon from "@mui/icons-material/Factory";
-import InventoryIcon from "@mui/icons-material/Inventory";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
+import ShoppingBagIcon from '@mui/icons-material/ShoppingBag';
 
 import Link from "next/link";
 
@@ -30,13 +31,13 @@ type Props = {
 const SIDEBAR_WIDTH = 250;
 
 const items = [
-    { text: "Demo", link: "/demo", icon: <DashboardIcon color="info" /> },
-    { text: "แดชบอร์ด", link: "/", icon: <DashboardIcon /> },
-    { text: "มาสเตอร์เดต้า", link: "/data", icon: <AccountTreeIcon /> },
-    { text: "คลังสินค้า", link: "/warehouse", icon: <WarehouseIcon /> },
-    { text: "สั่งผลิต", link: "/manufacturing", icon: <FactoryIcon /> },
-    { text: "สั่งซื้อ", link: "/inventory", icon: <InventoryIcon /> },
-    { text: "บัญชี", link: "/account", icon: <AccountBalanceWalletIcon /> },
+    { title: "ทดสอบ", subtitle: "Demo", link: "/demo", icon: DashboardIcon },
+    { title: "แดชบอร์ด", subtitle: "Dashboard", link: "/", icon: DashboardIcon },
+    { title: "มาสเตอร์เดต้า", subtitle: "MasterData", link: "/data", icon: AccountTreeIcon },
+    { title: "คลังสินค้า", subtitle: "Warehouse", link: "/warehouse", icon: WarehouseIcon },
+    { title: "สั่งผลิต", subtitle: "Manufacturing", link: "/manufacturing", icon: FactoryIcon },
+    { title: "สั่งซื้อ", subtitle: "Purchasing", link: "/purchasing?type=request", icon: ShoppingBagIcon },
+    { title: "บัญชี", subtitle: "Account", link: "/account", icon: AccountBalanceWalletIcon },
 ];
 
 export default function SideMenu({ open, onToggle }: Props) {
@@ -46,14 +47,21 @@ export default function SideMenu({ open, onToggle }: Props) {
     const menu = (
         <List sx={{ paddingX: 0 }}   >
             {items.map((item, key) => (
-                <Tooltip key={key} title={item.text}>
+                <Tooltip key={key} title={item.title}>
                     <ListItemButton
                         component={Link}
                         href={item.link}
                         sx={{ padding: 2 }}
                     >
-                        <ListItemIcon>{item.icon}</ListItemIcon>
-                        <Typography variant="subtitle2">{item.text}</Typography>
+                        <Stack direction={"row"} spacing={1.5} sx={{ alignItems: "center" }}>
+                            <ListItemIcon >
+                                <item.icon fontSize="medium" />
+                            </ListItemIcon>
+                            <Stack>
+                                <Typography variant="subtitle2">{item.title}</Typography>
+                                <Typography variant="caption" color="textDisabled">{item.subtitle}</Typography>
+                            </Stack>
+                        </Stack>
                     </ListItemButton>
                 </Tooltip>
             ))}
@@ -67,7 +75,6 @@ export default function SideMenu({ open, onToggle }: Props) {
                 open={!open}
                 onToggle={onToggle}
                 onClick={onToggle}
-                onClose={onToggle}
                 ModalProps={{
                     keepMounted: false,
                 }}
@@ -107,8 +114,9 @@ export default function SideMenu({ open, onToggle }: Props) {
                     overflowY: "auto",
                     visibility: open ? "visible" : "hidden",
                     padding: 0,
-                    paddingTop: 8
+                    paddingTop: 8,
                 }}
+
             >
                 {menu}
             </Box>

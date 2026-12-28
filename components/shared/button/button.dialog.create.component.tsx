@@ -1,7 +1,7 @@
 "use client"
 
 import useDialog from "@/hooks/dialog.hook"
-import { Box, Button, Tooltip } from "@mui/material"
+import { Box, Button, Dialog, Tooltip } from "@mui/material"
 import DialogForm from "../dialog/dialog.form.component"
 import AddIcon from '@mui/icons-material/Add';
 import { Action_State_interface } from "@/action";
@@ -23,7 +23,7 @@ export default function ButtonDialogForm({ title = "เพิ่มรายก�
                     fullWidth
                     onClick={on.open}
                     variant={variant === "create" ? 'contained' : "outlined"}
-                    endIcon={
+                    startIcon={
                         variant === "create" ?
                             <AddIcon fontSize="large" /> :
                             <EditIcon />
@@ -36,11 +36,11 @@ export default function ButtonDialogForm({ title = "เพิ่มรายก�
             <DialogForm
                 key={isOpen ? "open" : "close"}
                 title={title}
+                subtitle={variant === "create" ? "สร้างรายการใหม่" : "แก้ไขรายการ"}
                 onSubmit={onSubmit}
                 onToggle={on.toggle}
                 onClose={on.close}
                 isOpen={isOpen}
-
             >
                 {children}
             </DialogForm>

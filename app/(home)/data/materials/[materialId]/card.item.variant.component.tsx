@@ -1,16 +1,9 @@
-import { Prisma } from "@/generated/prisma/client"
+import type { Item_Variant_Type } from "@/action/item.variant.action"
+import type { Prisma } from "@/generated/prisma/client"
 import { Grid, ListItemButton, Stack, Typography } from "@mui/material"
 import Link from "next/link"
 type prop = {
-    item_variants: Prisma.Item_VariantGetPayload<{
-        include: {
-            variantAttribute: {
-                include: {
-                    attribute: true,
-                },
-            },
-        }
-    }>[] | []
+    item_variants: Item_Variant_Type[]
     link: string,
     type: "products" | "materials"
     isActive: true | false
@@ -19,13 +12,7 @@ type prop = {
             attribute: true
         }
     }>[] | []
-    variant: Prisma.Item_VariantGetPayload<{
-        include: {
-            variantAttribute: {
-                include: { attribute: true }
-            }
-        }
-    }>
+    variant: Item_Variant_Type
     name: string | undefined | null
 }
 
@@ -36,7 +23,11 @@ export default function CardItemVariant({ name, link, isActive, itemAttributes, 
                 <Stack >
                     <Typography variant="caption" color={isActive ? "success" : "textDisabled"}>{isActive ? "เปิดใช้งาน" : "ปิดใช้งาน"}</Typography>
                     {itemAttributes?.map((_itemAttribute, key) => {
-                        const value = variant.variantAttribute.filter((_variantAtt) => _variantAtt.attribute?.id === _itemAttribute?.attribute?.id)[0]?.value
+                        const value = variant.variantAttribute.find(
+                            (_variantAtt) =>
+                                _variantAtt.attributeValue?.attribute?.id ===
+                                _itemAttribute?.attribute?.id,
+                        )?.attributeValue?.value
                         return (
                             <Typography color={variant.isActive ? "textPrimary" : "textDisabled"} key={key}>{_itemAttribute.attribute?.name} : {value ? value : " - "}</Typography>
                         )

@@ -1,28 +1,91 @@
-"use client"
+"use client";
 
-import { Button, Stack } from "@mui/material";
-import { useState } from "react";
+import * as React from "react";
+import {
+    Box,
+    Tabs,
+    Tab,
+} from "@mui/material";
+import {
+    usePathname,
+    useRouter,
+    useSearchParams,
+} from "next/navigation";
 
-export default function DemoComponent() {
-    const [state, setState] = useState(false)
+interface TabItem {
+    label: string;
+    value: string;
+}
 
-    const onToggle = () => {
-        setState((_state) => !_state)
-    }
+interface BasicTabsProps {
+    paramKey: string;
+    tabs: TabItem[];
+}
+
+export default function Demo({
+    paramKey,
+    tabs,
+}: BasicTabsProps) {
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+
+    // Default เป็น all
+    const currentValue = searchParams.get(paramKey) || "all";
+
+    const handleChange = (
+        event: React.SyntheticEvent,
+        newValue: string
+    ) => {
+        const params = new URLSearchParams(searchParams.toString());
+
+        if (currentValue === newValue) {
+            // กดซ้ำ กลับไป all
+            params.delete(paramKey);
+        } else if (newValue === "all") {
+            params.delete(paramKey);
+        } else {
+            params.set(paramKey, newValue);
+        }
+
+        const queryString = params.toString();
+
+        router.replace(
+            queryString
+                ? `${pathname}?${queryString}`
+                : pathname,
+            { scroll: false }
+        );
+    };
 
     return (
-        <Stack>
-            <Button
-                variant="contained"
-                onClick={onToggle}
+        <Box sx={{ width: "100%" }}>
+            <Tabs
+                value={currentValue}
+                onChange={handleChange}
+                aria-label="status tabs"
+                variant="scrollable"
+                sx={{
+                    paddingBottom: 2,
+                    "& .MuiTabs-indicator": {
+                        height: 2,
+                    },
+                }}
             >
-                open
-            </Button>
-            {`state :${state}`}
-            {state && (
-                "as;dkfja;slkjdf"
-            )}
-        </Stack>
-    )
-
-};
+                {tabs.map((tab) => (
+                    <Tab
+                        key={tab.value}
+                        label={tab.label}
+                        value={tab.value}
+                        disableRipple
+                        sx={{
+                            textTransform: "none",
+                            fontWeight: 500,
+                            minHeight: 48,
+                        }}
+                    />
+                ))}
+            </Tabs>
+        </Box>
+    );
+}

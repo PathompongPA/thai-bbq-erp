@@ -17,11 +17,13 @@ export default function HeaderSession({ children, title, subTitle, button, tag }
                 <Grid size={{ xs: 6, md: 6 }} spacing={2} container columns={1}  >
                     <Grid spacing={1} size={1} >
                         <Typography component={Grid} variant="h5" >{title}</Typography>
-                        <Typography variant="subtitle2" color="textDisabled" >{subTitle}</Typography>
+                        <Typography component={Grid} variant="subtitle2" color="textDisabled" >{subTitle}</Typography>
                     </Grid>
-                    <Grid size={1} spacing={1} >
-                        {tag}
-                    </Grid>
+                    {tag && (
+                        <Grid size={1} spacing={1} >
+                            {tag}
+                        </Grid>
+                    )}
                 </Grid>
                 <Grid
                     size={{ xs: 6, md: 6 }}
