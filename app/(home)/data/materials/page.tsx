@@ -1,64 +1,40 @@
-import SearchBox from "@/components/shared/search/search.box.component";
-import LayoutSubPageData from "../sub.page.data.layout";
-import { countMaterial, getMaterials } from "@/action/material.action";
-import CreateItemButton from "@/components/data/button.create.variant.component";
-import { getAttributes } from "@/action/attribute.action";
+import { getAllAttribute } from "@/action/attribute.action";
+import { master_data_category } from "@/action/masterdata.action";
+import { getMaterials } from "@/action/material.action";
+import ItemsPage from "./items.page";
 import { getWarehouseTypes } from "@/action/warehouse.type.action";
-import { getSuppliers } from "@/action/supplier.action";
 import { getItemTypes } from "@/action/item.action";
-import ListMaterial from "./list.material.component";
+import { getSuppliers } from "@/action/supplier.action";
+import { getUnits } from "@/action/unit.action";
 
-type prop = {
+type Props = {
+    params: Promise<{ type: master_data_category }>
     searchParams: Promise<{
-        search: string
+        search?: string
     }>
-}
+};
 
-export default async function MaterialsPage({ searchParams }: prop) {
+export default async function MaterialsPage({ searchParams }: Props) {
     const { search } = await searchParams
-
-    const attributes = await getAttributes()
-    const warehouse_type = await getWarehouseTypes()
-    const suppliers = await getSuppliers()
-    const item_types = await getItemTypes()
-
     const materials = await getMaterials(search)
-    const totalMaterial = await countMaterial()
-    const title = "วัตถุดิบ"
-    const subtitle = `ทั้งหมด ${totalMaterial} รายการ `
-    const amountMaterials = materials.length
 
-    console.log("material page : ", materials);
+    const attributes = await getAllAttribute()
+    const warehouse_types = await getWarehouseTypes()
+    const item_types = await getItemTypes()
+    const suppliers = await getSuppliers()
+    const units = await getUnits()
+
     return (
-        <LayoutSubPageData
-            title={title}
-            subtitle={subtitle}
-            buttonCreate={
-                <CreateItemButton
-                    isProduct={false}
-                    itemTypes={item_types}
-                    attribute={attributes}
-                    suppliers={suppliers}
-                    warehouse_type={warehouse_type}
-                />
-            }
-        >
-            <SearchBox
-                amountResult={amountMaterials}
-                ButtonCreate={
-                    <CreateItemButton
-                        isProduct={false}
-                        name={search}
-                        itemTypes={item_types}
-                        attribute={attributes}
-                        suppliers={suppliers}
-                        warehouse_type={warehouse_type}
-                    />
-                }
-                Results={<ListMaterial materials={materials} />}
-            ></SearchBox>
+        <ItemsPage
+            search={search ?? ""}
+            items={materials} type="materials"
+            attributes={attributes}
+            warehouse_types={warehouse_types}
+            item_type={item_types}
+            suppliers={suppliers}
+            units={units}
+        />
 
-        </LayoutSubPageData>
     )
 
 };

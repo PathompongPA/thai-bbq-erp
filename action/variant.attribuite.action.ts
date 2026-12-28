@@ -1,5 +1,15 @@
 "use server";
-import { prisma } from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/prisma/prisma";
+
+const variant_attribute_include = {
+  variant: true,
+  attributeValue: true,
+} satisfies Prisma.VariantAttributeInclude;
+
+export type Variant_Attribute_Type = Prisma.VariantAttributeGetPayload<{
+  include: typeof variant_attribute_include;
+}>;
 
 export async function getVariantAttribute(variantId: number) {
   return await prisma.variantAttribute.findMany({
@@ -8,8 +18,6 @@ export async function getVariantAttribute(variantId: number) {
         id: variantId,
       },
     },
-    include: {
-      attribute: true,
-    },
+    include: variant_attribute_include,
   });
 }

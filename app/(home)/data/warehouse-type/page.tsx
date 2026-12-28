@@ -1,5 +1,5 @@
 import { countWarehouseType, getWarehouseTypes } from "@/action/warehouse.type.action";
-import CreateWarehouseTypeButton from "@/components/data/warehouse/type/button.create.warehouse.type.component";
+import CreateWarehouseTypeButton from "@/app/(home)/data/warehouse-type/button.create.warehouse.type.component";
 import SearchBox from "@/components/shared/search/search.box.component";
 import ListWarehouseType from "./list.warehouse.type";
 import LayoutSubPageData from "../sub.page.data.layout";
@@ -27,15 +27,16 @@ export default async function WarehouseTypePage({ searchParams }: Props) {
 
             <SearchBox
                 amountResult={warehouseTypes.length}
+                ButtonCreate={
+                    <CreateWarehouseTypeButton
+                        name={search}
+                    />
+                }
                 Results={
                     <ListWarehouseType
                         items={warehouseTypes}
                         search={search}
-                    />
-                }
-                ButtonCreate={
-                    <CreateWarehouseTypeButton
-                        name={search}
+                        warehouse_type={warehouseTypes}
                     />
                 }
             />

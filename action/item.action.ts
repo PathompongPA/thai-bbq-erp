@@ -1,6 +1,6 @@
 "use server";
 import { Action_State_interface } from "@/action";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 
 export async function countProduct() {
@@ -87,14 +87,12 @@ export async function createProduct(
 
   const itemTypeId = Number(formData.get("itemTypeId"));
   const warehouseTypeId = Number(formData.get("warehouseTypeId"));
-  const supplierId = Number(formData.get("supplierId"));
   const attributeIds = formData.getAll("attributeIds");
 
   try {
     if (!name) throw new Error("Missing name of product.");
     if (!itemTypeId) throw new Error("Missing itemType of product.");
     if (!warehouseTypeId) throw new Error("Missing itemType of product.");
-    if (!supplierId) throw new Error("Missing itemType of product.");
     if (!dayOfInventory) throw new Error("Missing itemType of product.");
     if (!attributeIds) throw new Error("Missing itemType of product.");
 
@@ -108,7 +106,6 @@ export async function createProduct(
 
           item_typeId: itemTypeId,
           warehouse_typeId: warehouseTypeId,
-          supplierId: supplierId,
         },
       });
       await tx.item_attribute.createMany({
@@ -167,7 +164,7 @@ export async function getProducts(search: string = "") {
   return await prisma.$transaction(async (tx) => {
     const item_type_product = await tx.item_type.findFirst({
       where: {
-        name: "product",
+        name: "สินค้าพร้อมขาย",
       },
     });
     return await prisma.item.findMany({
@@ -181,7 +178,14 @@ export async function getProducts(search: string = "") {
           },
         ],
       },
-      include: { variants: true, itemType: true },
+
+      include: {
+        itemType: true,
+        warehouseType: true,
+        supplier: true,
+        item_attributes: true,
+        variants: true,
+      },
     });
   });
 }

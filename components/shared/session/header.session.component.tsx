@@ -1,4 +1,4 @@
-import { Box, Grid, Stack, Typography } from "@mui/material";
+import { Grid, Typography } from "@mui/material";
 import React from "react";
 
 type prop = {
@@ -12,29 +12,25 @@ type prop = {
 
 export default function HeaderSession({ children, title, subTitle, button, tag }: prop) {
     return (
-        <Grid sx={{}} size={1} columns={1} >
-            <Grid sx={{}} container columns={12} size={1}>
-                <Grid size={{ xs: 10, md: 10 }} sx={{}}>
-                    <Typography component={Grid} size={10} variant="h5" >{title}</Typography>
-                    <Typography variant="subtitle1" color="textDisabled" >{subTitle}</Typography>
-                    {tag &&
-                        (<Box>
-                            {tag}
-                        </Box>
-                        )}
-                </Grid>
-                {button &&
-                    <Grid
-                        size={{ xs: 2, md: 2 }}
-                        sx={{
-                            display: 'flex',
-                            justifyContent: "end",
-                            alignItems: "center"
-                        }}
-                    >
-                        {button}
+        <Grid size={1} columns={1}  >
+            <Grid container columns={12} size={1}  >
+                <Grid size={{ xs: 6, md: 6 }} spacing={2} container columns={1}  >
+                    <Grid spacing={1} size={1} >
+                        <Typography component={Grid} variant="h5" >{title}</Typography>
+                        <Typography component={Grid} variant="subtitle2" color="textDisabled" >{subTitle}</Typography>
                     </Grid>
-                }
+                    {tag && (
+                        <Grid size={1} spacing={1} >
+                            {tag}
+                        </Grid>
+                    )}
+                </Grid>
+                <Grid
+                    size={{ xs: 6, md: 6 }}
+                    sx={{ display: 'flex', justifyContent: "end", alignItems: "center" }}
+                >
+                    {button}
+                </Grid>
             </Grid>
             {children}
         </Grid >

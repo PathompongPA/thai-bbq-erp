@@ -1,4 +1,6 @@
-import { Action_State_interface } from ".";
+"use server";
+
+import { Action_Form, Action_State_interface } from ".";
 
 export default async function DemoAction(
   state: Action_State_interface,
@@ -29,3 +31,11 @@ export default async function DemoAction(
     };
   }
 }
+
+export const actionTest: Action_Form = async (state, formData) => {
+  try {
+    return { ...state };
+  } catch (error) {
+    return { ...state, error, success: false };
+  }
+};

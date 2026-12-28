@@ -5,9 +5,8 @@ import InfoIcon from '@mui/icons-material/Info';
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { useState } from "react";
 import type { MouseEvent } from "react";
-import CreateItemButton from "./button.create.variant.component";
+// import CreateItemButton from "./button.create.variant.component";
 import { Item, Item_type } from "@/generated/prisma/client";
-import { Attributes_type, getAttributes } from "@/action/attribute.action";
 
 type props = {
     items: Item[]
@@ -18,7 +17,7 @@ export default function ListItems({ items, itemType }: props) {
     const [value, setValue] = useState(itemType[0].id)
     const toggleValue = (
         e: MouseEvent<HTMLElement>, newValue: string) => {
-        setValue(newValue)
+        setValue(Number(newValue))
     }
     return (
         <Box className="">
@@ -37,7 +36,7 @@ export default function ListItems({ items, itemType }: props) {
                         </ToggleButton>
                     )
                 )}
-                <CreateItemButton itemType={itemType} />
+                {/* <CreateItemButton itemType={itemType} /> */}
             </ToggleButtonGroup>
 
             <Box
@@ -54,7 +53,7 @@ export default function ListItems({ items, itemType }: props) {
                                     <InfoIcon />
                                 }
                                 title={item.name}
-                                subheader={`รสชาติ ${item.flavor} ขนาด ${item.size}`}
+                            // subheader={`รสชาติ ${item.flavor} ขนาด ${item.size}`}
                             />
                             <CardMedia />
                         </Card>

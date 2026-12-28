@@ -1,4 +1,4 @@
-import { countAttribute, getAllAttribute } from "@/action/attribute.action";
+import { Attribute_Type, countAttribute, getAllAttribute } from "@/action/attribute.action";
 import LayoutSubPageData from "@/app/(home)/data/sub.page.data.layout";
 import SearchBox from "@/components/shared/search/search.box.component";
 import Attributes from "./list.attribute.component";
@@ -11,13 +11,7 @@ type prop = {
 }
 export default async function AttributePage({ params }: prop) {
     const { search } = await params
-    const listAttribute: Prisma.AttributeGetPayload<{
-        include: {
-            attributeValue: true,
-            item_attribute: true,
-            variantAttribute: true
-        }
-    }>[] = await getAllAttribute(search)
+    const listAttribute: Attribute_Type[] = await getAllAttribute(search)
     const total_attribute = await countAttribute()
     const amount_attribute = listAttribute.length
     const title = "คุณสมบัติ"

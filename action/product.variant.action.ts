@@ -1,7 +1,8 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/prisma/prisma";
 import { Action_State_interface } from ".";
+import { Prisma } from "@/generated/prisma/client";
 
 export async function updateProduct(
   state: Action_State_interface,
@@ -108,5 +109,41 @@ export async function updateProduct(
 export async function getVariant(variantId: number) {
   return await prisma.item_Variant.findFirst({
     where: { id: Number(variantId) },
+  });
+}
+export type ProductVariants =
+  | Prisma.Item_VariantGetPayload<{
+      include: {
+        item: true;
+        bill_of_material: true;
+      };
+    }>[]
+  | [];
+
+export type ProductVariant = Prisma.Item_VariantGetPayload<{
+  include: {
+    item: true;
+    bill_of_material: true;
+  };
+}>;
+
+export async function getProductVariants(): Promise<ProductVariants> {
+  return await prisma.$transaction(async (tx) => {
+    const item_type = await tx.item_type.findFirst({
+      where: {
+        code: "FG",
+      },
+    });
+    return await tx.item_Variant.findMany({
+      where: {
+        item: {
+          item_typeId: item_type?.id,
+        },
+      },
+      include: {
+        item: true,
+        bill_of_material: true,
+      },
+    });
   });
 }

@@ -13,7 +13,13 @@ import {
     ThemeProvider,
 } from "@mui/material";
 
+import type { } from "@mui/x-date-pickers/themeAugmentation";
 import { createTheme } from "@mui/material/styles";
+
+import dayjs from "dayjs";
+import "dayjs/locale/th";
+import buddhistEra from "dayjs/plugin/buddhistEra";
+dayjs.extend(buddhistEra);
 
 type ThemeMode = "light" | "dark";
 
@@ -45,42 +51,109 @@ export default function ThemeRegistry({
                 palette: {
                     mode,
                     primary: {
-                        main: "#E87522",
+                        main: mode === "dark" ? "#CC6821" : "#CC4A00",
                     },
                     secondary: {
-                        main: "#A33B24"
+                        main: mode === "dark" ? "#2E2823" : "#F5F5F5"
                     },
                     background: {
-                        default: mode === "dark" ? "#171615" : "#dedede",
-                        paper: mode === "dark" ? "#1f1e1e" : "#dedede",
+                        default: mode === "dark" ? "#171615" : "#ffffff",
+                        paper: mode === "dark" ? "#1f1e1e" : "#ffffff",
                     },
                     text: {
-                        primary: mode === "dark" ? "#F5F0E8" : "#212121",
+                        primary: mode === "dark" ? "#ffffff" : "#212121",
                         secondary: mode === "dark" ? "#BDBDBD" : "#666666",
                     },
+                    divider: mode === "dark" ? "#383838" : "#F7F7F7",
                 },
                 components: {
-                    MuiTypography: {
-                        styleOverrides: {
-                            root: {}
-                        }
-                    },
                     MuiListItemButton: {
                         styleOverrides: {
-                            root: {}
+                            root: {
+                                borderRadius: 4,
+                            },
+                        },
+                    },
+                    MuiCheckbox: {
+                        styleOverrides: {
+                            root: {
+                            },
+                        },
+                    },
+                    MuiTableCell: {
+                        styleOverrides: {
+                            root: {
+                                borderBottom: 'none',
+                            },
+                        },
+                    },
+                    MuiPickerPopper: {
+                        styleOverrides: {
+                            paper: {
+                                cursor: "pointer",
+                                borderRadius: 16,
+                                overflow: "hidden",
+                            },
+                        },
+                    },
+
+                    MuiDateCalendar: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 16,
+                            },
+                        },
+                    },
+                    MuiPickersOutlinedInput: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 24,
+                            },
+                        },
+                    },
+                    MuiOutlinedInput: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 24,
+                            },
+                        },
+                    },
+
+                    MuiTextField: {
+                        styleOverrides: {
+                            root: {
+                                borderRadius: 16
+                            }
+                        }
+                    },
+                    MuiDialog: {
+                        styleOverrides: {
+                            paper: {
+                                borderRadius: 17
+                            }
+                        }
+                    },
+                    MuiDivider: {
+                        styleOverrides: {
+                            root: ({ theme }) => ({
+                                color: theme.palette.mode === "dark" ? "#383838" : "#ededed",
+                                borderColor: theme.palette.mode === "dark"
+                                    ? "#383838"
+                                    : "#ededed",
+                            }),
+                        }
+                    },
+                    MuiTypography: {
+                        styleOverrides: {
+                            root: {
+
+                            }
                         }
                     },
                     MuiButton: {
                         styleOverrides: {
                             root: {
                                 borderRadius: 24
-                            }
-                        }
-                    },
-                    MuiOutlinedInput: {
-                        styleOverrides: {
-                            root: {
-                                borderRadius: 8
                             }
                         }
                     },
@@ -102,8 +175,8 @@ export default function ThemeRegistry({
                                 width: "100%",
                                 minHeight: "100vh",
                                 backgroundColor:
-                                    mode === "dark" ? "#171615" : "#F6F3EE",
-                                color: mode === "dark" ? "#F5F0E8" : "#212121",
+                                    mode === "dark" ? "#171615" : "#ffffff",
+                                color: mode === "dark" ? "#ffffff" : "#212121",
                             },
                             "#__next": {
                                 minHeight: "100vh",

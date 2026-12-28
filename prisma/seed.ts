@@ -1,111 +1,70 @@
-import { Prisma, PrismaClient } from "@/generated/prisma/client";
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
-import bcrypt from "bcryptjs";
+import { createSeedUnit as seedUnit } from "./seed/unit.seed";
+import { createManufacturingOperationStatus as seedOperationStatusManufacturing } from "./seed/operation.status.seed";
+import { createSeedUser as seedUser } from "./seed/user.seed";
+import { createSeedRole as seedRole } from "./seed/role.seed";
+import { createSeedWarehouseTypes as seedWarehouseTypes } from "./seed/warehouse.type.seed";
+import { createSeedSupplier as seedSupplier } from "./seed/supplier.seed";
+import { seedItemTypes } from "./seed/item.type.seed";
+import { seedProducts } from "./seed/product.seed";
+import { seedAttributes } from "./seed/arrtibute.seed";
+import { seedItemVariants } from "./seed/item.variant.seed";
+import { seedBillOfMaterial } from "./seed/BOM.seed.";
+import { seedBOMItem } from "./seed/BOM.item.seed";
+import { seedMaterial } from "./seed/material.seed";
+import { seedPurchasing } from "./seed/purchasing.seed";
+import { seedReceiveStatus } from "./seed/receive.status.seed";
+import { prisma } from "./prisma";
+import { seedApproveStatus } from "./seed/approve.status.seed";
+import { seedPurchaseRequestPurposes } from "./seed/purchases.request.purpose";
 
-const adapter = new PrismaMariaDb(process.env.DATABASE_URL!);
-const prisma = new PrismaClient({ adapter });
+// async function createPermission(tx: Prisma.TransactionClient) {
+//   const resources = ["attribute", "item", "variant"];
 
-async function createPermission(tx: Prisma.TransactionClient) {
-  const resources = ["attribute", "item", "variant"];
+//   const actions = ["view", "create", "update", "delete"];
 
-  const actions = ["view", "create", "update", "delete"];
-
-  for (const resource of resources) {
-    for (const action of actions) {
-      await tx.permission.upsert({
-        where: {
-          resource_action: {
-            resource,
-            action,
-          },
-        },
-        update: {},
-        create: {
-          resource,
-          action,
-        },
-      });
-    }
-  }
-}
+//   for (const resource of resources) {
+//     for (const action of actions) {
+//       await tx.permission.upsert({
+//         where: {
+//           resource_action: {
+//             resource,
+//             action,
+//           },
+//         },
+//         update: {},
+//         create: {
+//           resource,
+//           action,
+//         },
+//       });
+//     }
+//   }
+// }
 
 async function main() {
-  await prisma.$transaction(async (tx) => {
-    await tx.role.create({
-      data: {
-        name: "admin",
-      },
+  await prisma
+    .$transaction(async (tx) => {
+      await seedRole(tx);
+      await seedUser(tx);
+      await seedWarehouseTypes(tx);
+      await seedSupplier(tx);
+      await seedItemTypes(tx);
+      await seedOperationStatusManufacturing(tx);
+      await seedUnit(tx);
+      await seedAttributes(tx);
+      await seedProducts(tx);
+      await seedItemVariants(tx);
+      await seedBillOfMaterial(tx);
+      await seedMaterial(tx);
+      await seedBOMItem(tx);
+      await seedReceiveStatus(tx);
+    })
+    .catch((err) => {
+      console.log("err ::: ", err);
     });
-
-    await tx.user.create({
-      data: {
-        name: "admin",
-        lastName: "ThaiBBQ1999",
-        email: process.env.APP_DEFAULT_EMAIL!,
-        password: bcrypt.hashSync(process.env.APP_DEFAULT_PASSWORD!),
-      },
-    });
-
-    const item_type_product = await tx.item_type.create({
-      data: {
-        name: "product",
-        code: "P",
-      },
-    });
-    const item_type_material = await tx.item_type.create({
-      data: {
-        name: "material",
-        code: "M",
-      },
-    });
-
-    const attribute_size = await tx.attribute.create({
-      data: {
-        name: "ขนาด",
-      },
-    });
-
-    const attribute_flavor = await tx.attribute.create({
-      data: {
-        name: "รสชาติ",
-      },
-    });
-
-    const supplier_makro = await tx.supplier.create({
-      data: {
-        name: "makro",
-      },
-    });
-
-    const warehouse_type_freeze = await tx.warehouse_type.create({
-      data: { name: "แช่แข็ง (Freeze)" },
-    });
-
-    const item_pork_ripe = await tx.item.create({
-      data: {
-        name: "ซี่โครง BBQ",
-        name_en: "Pork Ribs BBQ",
-        code: "RIB",
-        day_of_inventory: 30,
-
-        item_typeId: item_type_product.id,
-        warehouse_typeId: warehouse_type_freeze.id,
-        supplierId: supplier_makro.id,
-      },
-    });
-    await tx.item_attribute.createMany({
-      data: [
-        {
-          itemId: item_pork_ripe.id,
-          attributeId: attribute_flavor.id,
-        },
-        {
-          itemId: item_pork_ripe.id,
-          attributeId: attribute_size.id,
-        },
-      ],
-    });
-  });
+  await seedPurchaseRequestPurposes();
+  await seedApproveStatus();
+  await seedPurchasing();
 }
 
 main()

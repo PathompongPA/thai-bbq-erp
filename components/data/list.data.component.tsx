@@ -24,7 +24,7 @@ export default function ListData({ count }: prop) {
         {
             title: "สินค้า",
             subtitle: `${count.amount_product} รายการ`,
-            path: "/data/product",
+            path: "/data/products",
             icon: <WidgetsIcon />
         },
         {
@@ -57,7 +57,6 @@ export default function ListData({ count }: prop) {
             path: "/data/supplier",
             icon: <HandshakeIcon />
         },
-
     ]
 
     return (
@@ -72,7 +71,7 @@ export default function ListData({ count }: prop) {
             }}
             columns={{
                 xs: 2,
-                md: 5
+                md: 4,
             }}
         >
             {data.map((item, key) =>

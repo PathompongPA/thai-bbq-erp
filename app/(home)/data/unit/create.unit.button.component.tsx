@@ -7,7 +7,7 @@ type prop = {
 export default function CreateUnitButton({ name = "" }: prop) {
     return (
         <ButtonDialogForm
-            title="เพิ่ม unit"
+            title="หน่วย"
             onSubmit={createUnit}
         >
             <TextField

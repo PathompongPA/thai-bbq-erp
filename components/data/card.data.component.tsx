@@ -15,8 +15,10 @@ export default function CardData({ item }: prop) {
             href={path}
             sx={{
                 bgcolor: "divider",
-                borderRadius: 2,
-                padding: 2
+                borderRadius: 4,
+                padding: 3,
+                border: 1,
+                borderColor: "divider"
             }}
         >
             <Stack

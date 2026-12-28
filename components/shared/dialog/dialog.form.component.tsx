@@ -1,81 +1,159 @@
-"use client"
-import { action_init_state, Action_State_interface } from "@/action"
-import { Backdrop, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, FormHelperText, Stack } from "@mui/material"
-import { useRouter } from "next/navigation"
-import React, { useActionState, useEffect } from "react"
 
-type props = {
-    title: string
-    children?: React.ReactNode
-    isOpen: boolean
+"use client";
+
+import {
+    action_init_state,
+    Action_State_interface,
+} from "@/action";
+
+import {
+    Backdrop,
+    Button,
+    CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    FormControl,
+    FormHelperText,
+    Stack,
+    Typography,
+} from "@mui/material";
+
+import React, { useActionState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+
+type Props = {
+    title: string;
+    subtitle?: string;
+    children?: React.ReactNode;
+    isOpen: boolean;
     onSubmit: (
         state: Action_State_interface,
         formdata: FormData
-    ) => Promise<Action_State_interface>
-    onToggle?: () => void
-    onClose?: () => void
-}
+    ) => Promise<Action_State_interface>;
+    onToggle?: () => void;
+    onClose?: () => void;
+};
 
-export default function DialogForm({ title, children, isOpen = false, onSubmit, onClose }: props) {
+export default function DialogForm({
+    title,
+    children,
+    isOpen,
+    onSubmit,
+    onClose,
+    subtitle,
+}: Props) {
+    const router = useRouter();
 
-    const [state, formAction, padding] = useActionState(onSubmit, action_init_state)
-    const router = useRouter()
+    const [state, formAction, isPending] = useActionState(
+        onSubmit,
+        action_init_state
+    );
+
+    const previousState = useRef(state);
+    const closeRef = useRef(onClose);
 
     useEffect(() => {
-        if (state.success && padding) {
-            onClose?.(); router.refresh()
-        }
-    }, [onClose, padding, router, state.success])
+        closeRef.current = onClose;
+    }, [onClose]);
 
+    useEffect(() => {
+        const previous = previousState.current;
+        previousState.current = state;
+
+        if (
+            isOpen &&
+            state.success &&
+            state !== previous
+        ) {
+            closeRef.current?.();
+            router.refresh();
+        }
+    }, [state, isOpen, router]);
+
+    const errorMessage =
+        state.error != null ? String(state.error) : "";
 
     return (
         <Dialog
             open={isOpen}
-            onClose={onClose}
+            onClose={isPending ? undefined : onClose}
             maxWidth="md"
+            keepMounted={false}
             fullWidth
+            slotProps={{
+                paper: {
+                    sx: {
+                        height: '100%',
+                        maxHeight: '90vh',
+                    },
+                },
+            }}
         >
-            <form action={formAction} className="p-2">
+            <form action={formAction} className=" h-full">
+                <DialogTitle sx={{}} variant="h5">
+                    {title}
+                    {subtitle && (
+                        <Typography variant="body2" color="textSecondary" sx={{ fontSize: "0.875rem", color: "text.secondary" }}>
+                            {subtitle}
+                        </Typography>
+                    )}
+                </DialogTitle>
 
-                <DialogTitle> {title}</DialogTitle>
-
-                <DialogContent sx={{ overflow: "auto" }} >
-                    <Stack sx={{ gap: 2, py: 1 }}>
+                <DialogContent sx={{ overflow: "scroll", maxHeight: "70vh", height: "100%" }}>
+                    <Stack spacing={2} >
                         {children}
                     </Stack>
-                    {!state.success &&
-                        <FormControl error >
-                            < FormHelperText >
-                                {String(state.error)}
+
+                    {errorMessage && !state.success && (
+                        <FormControl error fullWidth>
+                            <FormHelperText>
+                                {errorMessage}
                             </FormHelperText>
                         </FormControl>
-                    }
+                    )}
                 </DialogContent>
 
-                <DialogActions>
+                <DialogActions
+                    sx={{ padding: 2 }}
+                >
                     <Button
+                        type="button"
                         onClick={onClose}
+                        disabled={isPending}
                     >
                         ยกเลิก
                     </Button>
+
                     <Button
-                        variant="contained"
                         type="submit"
+                        variant="contained"
+                        disabled={isPending}
                     >
-                        บันทึก
+                        {isPending ? (
+                            <CircularProgress
+                                size={22}
+                                color="inherit"
+                            />
+                        ) : (
+                            "บันทึก"
+                        )}
                     </Button>
                 </DialogActions>
 
                 <Backdrop
-                    open={padding}
-                    sx={{ position: "absolute", zIndex: 1 }}
-
+                    open={isPending}
+                    sx={{
+                        position: "absolute",
+                        inset: 0,
+                        zIndex: (theme) =>
+                            theme.zIndex.modal + 1,
+                    }}
                 >
-                    <CircularProgress />
+                    <CircularProgress color="inherit" />
                 </Backdrop>
-
             </form>
-        </Dialog >
-    )
-
-};
+        </Dialog>
+    );
+}

@@ -1,5 +1,5 @@
 "use client"
-import { logout } from "@/lib/logout";
+import { logout } from "@/action/logout";
 import { Avatar, Box, IconButton, Menu, MenuItem, Tooltip } from "@mui/material"
 import React, { useState } from "react"
 import LogoutIcon from '@mui/icons-material/Logout';

@@ -1,8 +1,5 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client-js"
   output   = "../generated/prisma/client"
@@ -23,6 +20,12 @@ model User {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  assignment    Assignment[]
+  manufacturing Manufacturing[]
+
+  purchasingCreated Purchases_Request[] @relation("PurchasingCreateBy")
+  purchasesRequests Purchases_Request[] @relation("PurchasingApproveBy")
 }
 
 model Role {
@@ -105,13 +108,16 @@ model Item {
   itemCategory    Item_category? @relation(fields: [item_categoryId], references: [id])
   item_categoryId Int?
 
-  supplier   supplier? @relation(fields: [supplierId], references: [id])
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
   supplierId Int?
+
+  unit   Unit? @relation(fields: [unitId], references: [id])
+  unitId Int?
 }
 
 model Item_category {
   id   Int    @id @default(autoincrement())
-  name String @unique
+  name String
   item Item[]
 }
 
@@ -148,21 +154,25 @@ model Item_Variant {
 
   variantAttribute VariantAttribute[]
 
-  bill_of_material Bill_of_material?
-  bill_of_item     Bill_of_material_items[]
+  bill_of_material  Bill_of_material?
+  bill_of_item      Bill_of_material_items[]
+  manufacturingItem manufacturing_item[]
+
+  purchasing_item        Purchasing_Order_Item[]
+  purchases_request_item Purchases_Request_Item[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model VariantAttribute {
-  id          Int    @id @default(autoincrement())
-  value       String
-  variantId   Int
-  attributeId Int
+  id Int @id @default(autoincrement())
 
+  variantId Int
   variant   Item_Variant? @relation(fields: [variantId], references: [id])
-  attribute Attribute?    @relation(fields: [attributeId], references: [id])
+
+  attributeValue   AttributeValue? @relation(fields: [attributeValueId], references: [id])
+  attributeValueId Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -173,30 +183,34 @@ model Attribute {
 
   name String  @unique
   code String? @unique
+  order Int?   @default(999)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  variantAttribute VariantAttribute[]
-  item_attribute   Item_attribute[]
-  attributeValue   AttributeValue[]
+  item_attribute Item_attribute[]
+  attributeValue AttributeValue[]
 }
 
 model AttributeValue {
   id Int @id @default(autoincrement())
 
-  value String
-  code  String
+  value    String
+  code     String
+  isActive Boolean @default(true)
 
   attributeId Int?
   attribute   Attribute? @relation(fields: [attributeId], references: [id])
+
+  variantAttribute VariantAttribute[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Bill_of_material {
-  id        Int           @id @default(autoincrement())
+  id Int @id @default(autoincrement())
+
   variantId Int           @unique
   variant   Item_Variant? @relation(fields: [variantId], references: [id])
 
@@ -209,22 +223,22 @@ model Bill_of_material {
 model Bill_of_material_items {
   id Int @id @default(autoincrement())
 
-  bill_of_materialId Int
-  billOfMaterial     Bill_of_material? @relation(fields: [bill_of_materialId], references: [id])
-
-  materialId Int
-  variant    Item_Variant? @relation(fields: [materialId], references: [id])
-
-  quantity Decimal @db.Decimal(3, 3)
+  quantity Decimal @db.Decimal(10, 3)
 
   note     String?
-  sequence Int
+  sequence Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   unitId Int?
   unit   Unit? @relation(fields: [unitId], references: [id])
+
+  bill_of_materialId Int
+  billOfMaterial     Bill_of_material? @relation(fields: [bill_of_materialId], references: [id])
+
+  materialId Int
+  variant    Item_Variant? @relation(fields: [materialId], references: [id])
 }
 
 model Unit {
@@ -236,14 +250,17 @@ model Unit {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  BOM Bill_of_material_items[]
+  BOM             Bill_of_material_items[]
+  item            Item[]
+  purchasing_item Purchasing_Order_Item[]
 }
 
-model supplier {
+model Supplier {
   id   Int    @id @default(autoincrement())
   name String @unique
 
-  item Item[]
+  item       Item[]
+  purchasing Purchasing_Order[]
 }
 
 model Warehouse {
@@ -256,8 +273,14 @@ model Warehouse {
 }
 
 model Warehouse_type {
-  id   Int    @id @default(autoincrement())
-  name String @unique
+  id Int @id @default(autoincrement())
+
+  code           String?
+  name           String  @unique
+  name_en        String?
+  description    String?
+  minTemperature Int?
+  maxTemperature Int?
 
   item      Item[]
   warehouse Warehouse[]
@@ -273,4 +296,237 @@ model Status {
   id             Int              @id @default(autoincrement())
   name           String           @unique
   warehouse_type Warehouse_type[]
+}
+
+model Materials {
+  id Int @id @default(autoincrement())
+}
+
+model Manufacturing_Operation_Status {
+  id      Int    @id @default(autoincrement())
+  name    String
+  name_en String
+
+  manufacturing Manufacturing[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Manufacturing_Schedule_Status {
+  id      Int    @id @default(autoincrement())
+  name    String
+  name_en String
+
+  manufacturing Manufacturing[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Manufacturing {
+  id   Int     @id @default(autoincrement())
+  code String?
+
+  plannedStartAt DateTime?
+  plannedEndAt   DateTime?
+
+  actualStartAt DateTime?
+  actualEndAt   DateTime?
+
+  user_assigned User? @relation(fields: [assigned], references: [id])
+  assigned      Int?
+
+  manufacturingScheduleStatus Manufacturing_Schedule_Status? @relation(fields: [schedule_status_id], references: [id])
+  schedule_status_id          Int?
+
+  manufacturingOperationStatus Manufacturing_Operation_Status? @relation(fields: [operation_status_id], references: [id])
+  operation_status_id          Int?
+
+  assignee Assignment[]
+  products manufacturing_item[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model manufacturing_item {
+  id Int @id @default(autoincrement())
+
+  plannedQuantity Int
+  actualQuantity  Int?
+  note            String?
+
+  manufacturing   Manufacturing? @relation(fields: [manufacturingId], references: [id])
+  manufacturingId Int?
+
+  itemVariant    Item_Variant? @relation(fields: [item_VariantId], references: [id])
+  item_VariantId Int?
+}
+
+model Assignment {
+  id Int @id @default(autoincrement())
+
+  user   User? @relation(fields: [userId], references: [id])
+  userId Int?
+
+  manufacturing   Manufacturing? @relation(fields: [manufacturingId], references: [id])
+  manufacturingId Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Purchases_Request {
+  id Int @id @default(autoincrement())
+
+  code         String?
+  net_price    Float?    @default(0)
+  net_product  Float?    @default(0)
+  net_quantity Float?    @default(0)
+  plantDate    DateTime? @default(now())
+
+  userCreate User? @relation("PurchasingCreateBy", fields: [createBy], references: [id])
+  createBy   Int?
+
+  userApprove User? @relation("PurchasingApproveBy", fields: [approveBy], references: [id])
+  approveBy   Int?
+
+  approveStatus    Approve_Status? @relation(fields: [approve_StatusId], references: [id])
+  approve_StatusId Int?            @default(1)
+
+  purchaseRequestPurpose     Purchase_Request_Purpose? @relation(fields: [purchase_Request_PurposeId], references: [id])
+  purchase_Request_PurposeId Int?                      @default(1)
+
+  approveAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  item             Purchases_Request_Item[]
+  purchasingOrders Purchasing_Order[]
+}
+
+model Purchase_Request_Purpose {
+  id Int @id @default(autoincrement())
+
+  title       String
+  description String?
+
+  purchasesRequest Purchases_Request[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Purchases_Request_Item {
+  id Int @id @default(autoincrement())
+
+  quantity  Int
+  price     Float? @default(0)
+  net_price Float? @default(0)
+
+  purchasesRequest    Purchases_Request? @relation(fields: [purchases_RequestId], references: [id])
+  purchases_RequestId Int?
+
+  itemVariant    Item_Variant? @relation(fields: [item_VariantId], references: [id])
+  item_VariantId Int?
+
+  purchasingOrderItem Purchasing_Order_Item?
+}
+
+model Purchasing_Order {
+  id Int @id @default(autoincrement())
+
+  code                String?
+  complete            Boolean @default(false)
+  net_item            Int?    @default(0)
+  net_quantity        Int?    @default(0)
+  net_price           Float?  @default(0)
+  net_receive_percent Int?    @default(0)
+
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+  supplierId Int?
+
+  purchasesRequest   Purchases_Request? @relation(fields: [purchasesRequestId], references: [id])
+  purchasesRequestId Int?
+
+  receiveStatus    Receive_Status? @relation(fields: [receive_StatusId], references: [id])
+  receive_StatusId Int?
+
+  completeAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  purchasing_Item Purchasing_Order_Item[]
+
+  @@unique([purchasesRequestId, supplierId])
+}
+
+model Purchasing_Order_Item {
+  id Int @id @default(autoincrement())
+
+  plantQuantity   Int
+  receiveQuantity Int?  @default(0)
+  receivePercent  Int?  @default(0)
+  price           Float @default(0)
+
+  itemVariant    Item_Variant? @relation(fields: [item_VariantId], references: [id])
+  item_VariantId Int?
+
+  purchasing   Purchasing_Order? @relation(fields: [purchasingId], references: [id])
+  purchasingId Int?
+
+  purchasesRequestItem   Purchases_Request_Item? @relation(fields: [purchasesRequestItemId], references: [id])
+  purchasesRequestItemId Int?                    @unique
+
+  unit   Unit? @relation(fields: [unitId], references: [id])
+  unitId Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchasing_receiving Purchasing_Item_Receiving[]
+}
+
+model Purchasing_Item_Receiving {
+  id Int @id @default(autoincrement())
+
+  quantity Int
+
+  purchasingItem    Purchasing_Order_Item? @relation(fields: [purchasing_ItemId], references: [id])
+  purchasing_ItemId Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Receive_Status {
+  id      Int    @id @default(autoincrement())
+  name    String
+  name_en String
+
+  purchasing Purchasing_Order[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Purchases_Type {
+  id      Int    @id @default(autoincrement())
+  name    String
+  name_en String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Approve_Status {
+  id      Int     @id @default(autoincrement())
+  name    String?
+  name_en String?
+
+  purchasesRequests Purchases_Request[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

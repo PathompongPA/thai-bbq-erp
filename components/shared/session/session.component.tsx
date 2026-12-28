@@ -21,9 +21,10 @@ export default function Session({
 
 }: prop) {
     return (
-        <Grid columns={1} spacing={{ xs: 2, md: 2 }} container sx={{ py: variant === "header" ? 0 : 2 }}>
-            {title &&
-                <Grid size={1} container columns={12}  >
+        <Grid columns={1} spacing={{ xs: 2, md: 2 }} container sx={{ py: variant === "header" ? 0 : 2, }}>
+            {/* Header section with title and optional button */}
+            {title && (
+                <Grid size={1} container columns={12} sx={{ alignItems: "center" }}  >
                     <Grid size={{ xs: 6, md: 10 }} >
                         <Typography
                             variant="subtitle1"
@@ -35,16 +36,17 @@ export default function Session({
                         {button}
                     </Grid>
                 </Grid>
-            }
+            )}
+            {/* Body section with children content */}
             {children &&
                 <Grid
                     container
                     size={1}
                     columns={columns}
                     sx={{
-                        p: 2,
-                        borderRadius: 2,
-                        border: 1,
+                        // p: 2,
+                        borderRadius: 6,
+                        // border: 1,
                         borderColor: "divider",
                     }}
                 >
